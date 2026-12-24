@@ -602,16 +602,39 @@
   }
 
   function totals() {
-    var subtotal = items.reduce(function (s, it) { return s + ((it.qty || 0) * (it.days || 1) * (it.price || 0)); }, 0);
-    var shipping = Math.max(0, Number($('shippingFee').value) || 0);
-    var discount = Math.max(0, Number($('discountAmount').value) || 0);
-    var usePpn = $('usePpn').checked;
-    var taxable = Math.max(0, subtotal + shipping - discount);
-    var ppn = usePpn ? Math.round(taxable * 0.11) : 0;
-    var grandTotal = taxable + ppn;
-    var dp = Math.max(0, Number($('dpAmount').value) || 0);
-    return { subtotal: subtotal, shipping: shipping, discount: discount, ppn: ppn, grandTotal: grandTotal, dp: dp, balance: Math.max(0, grandTotal - dp), usePpn: usePpn };
+var MIN_ORDER = 1500000;
+
+function effectiveShipping(rawSubtotal) {
+  var manualShip = Math.max(0, Number($('shippingFee').value) || 0);
+  if (rawSubtotal > 0 && rawSubtotal < MIN_ORDER) {
+    var topUp = MIN_ORDER - rawSubtotal;
+    return Math.max(manualShip, topUp);
   }
+  return manualShip;
+}
+
+function totals() {
+  var subtotal = items.reduce(function (s, it) {
+    return s + ((it.qty || 0) * (it.days || 1) * (it.price || 0));
+  }, 0);
+  var shipping = effectiveShipping(subtotal);
+  var discount = Math.max(0, Number($('discountAmount').value) || 0);
+  var usePpn = $('usePpn').checked;
+  var taxable = Math.max(0, subtotal + shipping - discount);
+  var ppn = usePpn ? Math.round(taxable * 0.11) : 0;
+  var grandTotal = taxable + ppn;
+  var dp = Math.max(0, Number($('dpAmount').value) || 0);
+  return {
+    subtotal: subtotal,
+    shipping: shipping,
+    discount: discount,
+    ppn: ppn,
+    grandTotal: grandTotal,
+    dp: dp,
+    balance: Math.max(0, grandTotal - dp),
+    usePpn: usePpn
+  };
+}
 
   function syncAll() {
     var t = totals();
