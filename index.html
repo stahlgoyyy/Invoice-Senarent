@@ -1,477 +1,829 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SENARENT EQUIPMENT - Invoice Resmi</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } }
-        };
-    </script>
-    <style>
-        * { -webkit-tap-highlight-color: transparent; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-        input[type=number] { -moz-appearance: textfield; }
-        @media print {
-            @page { size: A4; margin: 12mm; }
-            html, body {
-                background: #ffffff !important;
-                color: #111827 !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                font-size: 11px !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }
-            .no-print { display: none !important; }
-            #printInvoice { display: block !important; width: 100% !important; background: #ffffff !important; color: #111827 !important; }
-            table.pdf-table { width: 100% !important; border-collapse: collapse !important; }
-            table.pdf-table th, table.pdf-table td { border: 1px solid #d1d5db !important; padding: 6px 8px !important; }
-            table.pdf-table th { background-color: #f3f4f6 !important; color: #111827 !important; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SENARENT EQUIPMENT - Invoice Resmi</title>
+<style>
+  :root {
+    --bg: #09090b;
+    --card: #18181b;
+    --card2: #0f0f12;
+    --border: #27272a;
+    --border2: #3f3f46;
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --amber: #f59e0b;
+    --amber-d: #d97706;
+    --green: #10b981;
+    --red: #f43f5e;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.4; }
+  body { padding-bottom: 48px; }
+
+  /* Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(24,24,27,0.96); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .topbar-inner {
+    max-width: 1020px; margin: 0 auto; padding: 12px 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo-box {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: #27272a; border: 1px solid rgba(245,158,11,0.45);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .logo-box img { width: 100%; height: 100%; object-fit: contain; border-radius: 10px; }
+  .brand-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand-title span { color: var(--amber); }
+  .brand-sub { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+  .badge {
+    font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    text-transform: uppercase; letter-spacing: 0.06em; border: 1px solid;
+  }
+  .badge-unpaid { background: rgba(244,63,94,0.14); color: #fb7185; border-color: rgba(244,63,94,0.4); }
+  .badge-dp { background: rgba(245,158,11,0.14); color: #fbbf24; border-color: rgba(245,158,11,0.4); }
+  .badge-lunas { background: rgba(16,185,129,0.14); color: #34d399; border-color: rgba(16,185,129,0.4); }
+
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* Layout */
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 18px 16px 0; display: grid; gap: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.28);
+  }
+  .card-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .card-title-wrap { display: flex; align-items: center; gap: 10px; }
+  .icon-pill {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: rgba(245,158,11,0.15); color: var(--amber);
+    display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800;
+  }
+  .card-title { margin: 0; font-size: 15px; font-weight: 700; color: #fff; }
+  .count-pill {
+    font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+    background: rgba(245,158,11,0.18); color: #fbbf24;
+  }
+
+  /* Grids */
+  .g5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .g2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .mt12 { margin-top: 12px; }
+  .pt12 { padding-top: 12px; border-top: 1px solid #232327; }
+
+  /* Inputs */
+  label.lbl { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  input, select, textarea {
+    width: 100%; background: var(--bg); color: #fff;
+    border: 1px solid var(--border2); border-radius: 10px;
+    padding: 9px 11px; font-size: 13px; font-family: inherit; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--amber); }
+  input.inv-no { color: #fbbf24; font-weight: 800; }
+  input.dp-in { border-color: rgba(16,185,129,0.45); color: #34d399; font-weight: 700; }
+  textarea { resize: vertical; min-height: 78px; font-size: 12px; line-height: 1.5; }
+  input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--amber); }
+  input[type="date"] { color-scheme: dark; }
+
+  /* Buttons */
+  button, a.btn-link {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border-radius: 10px; padding: 9px 13px; font-size: 12px; font-weight: 700;
+    font-family: inherit; cursor: pointer; text-decoration: none; border: 1px solid transparent;
+    transition: opacity .15s, transform .08s;
+  }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-amber { background: var(--amber); color: #09090b; }
+  .btn-amber:hover { background: #fbbf24; }
+  .btn-amber-soft { background: rgba(245,158,11,0.12); color: #fbbf24; border-color: rgba(245,158,11,0.35); }
+  .btn-dark { background: #27272a; color: #fff; border-color: #3f3f46; }
+  .btn-green { background: #059669; color: #fff; }
+  .btn-green-soft { background: rgba(16,185,129,0.12); color: #34d399; border-color: rgba(16,185,129,0.35); }
+  .btn-del { background: transparent; color: #a1a1aa; padding: 6px 8px; }
+  .btn-del:hover { color: var(--red); }
+
+  /* Items */
+  .items-list { display: grid; gap: 10px; }
+  .item-head {
+    display: grid; grid-template-columns: 2.3fr 1.1fr 1fr 1.1fr 1.1fr; gap: 8px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    color: #71717a; padding: 0 12px 4px;
+  }
+  .item-row {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 11px;
+    display: grid; grid-template-columns: 2.3fr 1.1fr 1fr 1.1fr 1.1fr; gap: 8px; align-items: center;
+  }
+  .item-name-col { display: grid; gap: 6px; }
+  .item-note { font-size: 11px; padding: 6px 9px; color: #d4d4d8; border-color: #27272a; }
+  .qty-wrap { display: flex; gap: 5px; }
+  .qty-wrap .unit-in { width: 64px; flex-shrink: 0; text-align: center; color: #d4d4d8; }
+  .days-wrap { display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .days-btn { width: 32px; height: 34px; padding: 0; background: #27272a; color: #fff; font-size: 16px; border: 1px solid #3f3f46; }
+  .days-in { width: 46px; text-align: center; color: #fbbf24; font-weight: 800; padding: 7px 4px; }
+  .sub-col { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+  .sub-val { font-size: 13px; font-weight: 800; color: #34d399; white-space: nowrap; }
+  .area-helper { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 11px; color: #fcd34d; margin-top: 2px; }
+  .area-chip { background: #27272a; color: #e4e4e7; border: 1px solid #3f3f46; padding: 3px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; }
+
+  /* Totals box */
+  .check-box {
+    display: flex; align-items: center; gap: 9px; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; cursor: pointer;
+    font-size: 12px; font-weight: 600; color: #e4e4e7;
+  }
+  .totals-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    display: grid; gap: 7px; font-size: 12px;
+  }
+  .t-row { display: flex; justify-content: space-between; color: var(--muted); }
+  .t-row strong { color: #f4f4f5; }
+  .t-green { color: #34d399; }
+  .t-grand { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 2px; font-size: 15px; font-weight: 800; color: #fff; }
+  .t-grand strong { color: #fbbf24; }
+  .t-bal { border-top: 1px solid #232327; padding-top: 7px; font-size: 14px; font-weight: 800; color: #fb7185; }
+  .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .actions-grid .full { grid-column: 1 / -1; padding: 12px; font-size: 14px; }
+  .feedback { font-size: 12px; min-height: 18px; color: var(--muted); margin: 4px 0 0; }
+  .fb-ok { color: #34d399; }
+  .fb-warn { color: #fbbf24; }
+  .fb-err { color: #fb7185; }
+
+  /* History */
+  .hist-item {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 12px;
+  }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.82);
+    display: flex; align-items: center; justify-content: center; padding: 14px;
+  }
+  .hidden { display: none !important; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border2); border-radius: 16px;
+    width: 100%; max-width: 680px; max-height: 84vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-head {
+    padding: 13px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-tools { padding: 12px 16px; border-bottom: 1px solid var(--border); display: grid; gap: 10px; }
+  .cat-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .cat-btn {
+    background: #27272a; color: #d4d4d8; border: 1px solid #3f3f46;
+    border-radius: 999px; padding: 5px 12px; font-size: 11px; white-space: nowrap;
+  }
+  .cat-btn.active { background: var(--amber); color: #09090b; border-color: var(--amber); }
+  .modal-list { padding: 12px 16px; overflow-y: auto; display: grid; gap: 8px; }
+  .cat-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+  }
+
+  /* Responsive */
+  @media (max-width: 860px) {
+    .g5 { grid-template-columns: repeat(2, 1fr); }
+    .g3 { grid-template-columns: 1fr; }
+    .split { grid-template-columns: 1fr; }
+    .item-head { display: none; }
+    .item-row { grid-template-columns: 1fr 1fr; }
+    .item-name-col { grid-column: 1 / -1; }
+    .sub-col { grid-column: 1 / -1; justify-content: space-between; border-top: 1px solid #232327; padding-top: 8px; }
+  }
+  @media (max-width: 480px) {
+    .g5, .g2 { grid-template-columns: 1fr; }
+  }
+
+  /* Print A4 */
+  #printInvoice { display: none; }
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    html, body { background: #fff !important; color: #111827 !important; padding: 0 !important; font-size: 11px !important; }
+    .no-print { display: none !important; }
+    #printInvoice { display: block !important; width: 100%; background: #fff; color: #111827; }
+    .p-head { display: flex; justify-content: space-between; border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 14px; }
+    .p-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; font-size: 11px; }
+    table.p-tbl { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 11px; }
+    table.p-tbl th, table.p-tbl td { border: 1px solid #d1d5db; padding: 6px 8px; }
+    table.p-tbl th { background: #f3f4f6; text-align: left; }
+    .tr { text-align: right; } .tc { text-align: center; }
+  }
+</style>
 </head>
-<body class="bg-[#09090b] text-zinc-100 font-sans antialiased min-h-screen pb-16">
+<body>
 
-    <!-- ==================== ADMIN UI (HIDDEN ON PRINT) ==================== -->
-    <div class="no-print">
-        <header class="bg-[#18181b]/95 backdrop-blur border-b border-zinc-800 sticky top-0 z-30 shadow-lg shadow-black/40">
-            <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="flex-shrink-0 flex items-center justify-center">
-                        <img src="logo.png" alt="SENARENT EQUIPMENT" class="h-11 w-auto object-contain rounded-lg"
-                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <div style="display:none;" class="h-11 w-11 rounded-xl bg-[#27272A] border border-amber-500/40 items-center justify-center p-1.5">
-                            <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M12 18 H56 V32 H26 V46 H56 V82 H12 V68 H42 V58 H12 Z" fill="#F59E0B"/>
-                                <path d="M62 18 H88 V50 H76 L92 82 H76 L62 54 V82 H48 V18 Z M62 32 V40 H74 V32 Z" fill="#E4E4E7"/>
-                            </svg>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight">
-                                SENARENT <span class="text-amber-500">EQUIPMENT</span>
-                            </h1>
-                            <span id="headerStatusBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider border bg-rose-500/15 text-rose-400 border-rose-500/40">UNPAID</span>
-                        </div>
-                        <p class="text-[11px] sm:text-xs text-zinc-400 leading-snug mt-0.5">
-                            Mustika Jaya, Bekasi &bull; WA: 0858-1759-8733 &bull; IG: @sewaalatpesta_jakarta_
-                        </p>
-                    </div>
-                </div>
+<div class="no-print">
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo-box">
+          <img src="logo.png" alt="SR" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+          <svg style="display:none;width:28px;height:28px" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 18 H56 V32 H26 V46 H56 V82 H12 V68 H42 V58 H12 Z" fill="#F59E0B"/>
+            <path d="M62 18 H88 V50 H76 L92 82 H76 L62 54 V82 H48 V18 Z M62 32 V40 H74 V32 Z" fill="#E4E4E7"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">SENARENT <span>EQUIPMENT</span> <span id="headerStatusBadge" class="badge badge-unpaid">UNPAID</span></h1>
+          <p class="brand-sub">Mustika Jaya, Bekasi &bull; WA: 0858-1759-8733 &bull; IG: @sewaalatpesta_jakarta_</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn-amber-soft" id="btnSyncNo"># Sync No.</button>
+        <button type="button" class="btn-dark" id="btnReset">Reset</button>
+        <a class="btn-link btn-green-soft" href="https://wa.me/6285817598733" target="_blank" rel="noopener noreferrer">WA 0858-1759-8733</a>
+      </div>
+    </div>
+  </header>
 
-                <div class="flex items-center gap-2 flex-wrap">
-                    <button type="button" id="btnSyncNo"
-                            class="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-2 rounded-xl border border-amber-500/30 transition-colors">
-                        <i data-lucide="hash" class="w-3.5 h-3.5"></i>
-                        <span>Sync No.</span>
-                    </button>
-                    <button type="button" id="btnReset"
-                            class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-300 hover:text-rose-400 bg-zinc-900 hover:bg-zinc-800 px-3 py-2 rounded-xl border border-zinc-700 transition-colors">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                        <span>Reset</span>
-                    </button>
-                    <a href="https://wa.me/6285817598733" target="_blank" rel="noopener noreferrer"
-                       class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-2 rounded-xl border border-emerald-500/30 transition-colors">
-                        <i data-lucide="phone" class="w-3.5 h-3.5"></i>
-                        <span>0858-1759-8733</span>
-                    </a>
-                </div>
-            </div>
-        </header>
+  <main class="wrap">
+    <!-- 1. INFO INVOICE & KLIEN -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title-wrap">
+          <div class="icon-pill">1</div>
+          <h2 class="card-title">Info Invoice &amp; Data Klien</h2>
+        </div>
+      </div>
+      <div class="g5">
+        <div>
+          <label class="lbl" for="adminName">Admin Input</label>
+          <select id="adminName">
+            <option value="Admin 1">Admin 1</option>
+            <option value="Admin 2">Admin 2</option>
+            <option value="Admin 3">Admin 3</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" for="invoiceNo">Nomor Invoice</label>
+          <input type="text" id="invoiceNo" class="inv-no" value="INV/SR/202612/002">
+        </div>
+        <div>
+          <label class="lbl" for="invoiceDate">Tanggal Invoice</label>
+          <input type="date" id="invoiceDate">
+        </div>
+        <div>
+          <label class="lbl" for="eventDate">Tanggal Event</label>
+          <input type="date" id="eventDate">
+        </div>
+        <div>
+          <label class="lbl" for="paymentStatus">Status Pembayaran</label>
+          <select id="paymentStatus">
+            <option value="UNPAID">UNPAID (BELUM BAYAR)</option>
+            <option value="DP">DP (SEBAGIAN)</option>
+            <option value="LUNAS">LUNAS (PAID)</option>
+          </select>
+        </div>
+      </div>
+      <div class="g3 mt12 pt12">
+        <div>
+          <label class="lbl" for="clientName">Nama Klien / PIC</label>
+          <input type="text" id="clientName" placeholder="Cth: PT. Event Jaya / Bpk. Budi">
+        </div>
+        <div>
+          <label class="lbl" for="clientPhone">No. WhatsApp Klien</label>
+          <input type="tel" id="clientPhone" placeholder="Cth: 081234567890">
+        </div>
+        <div>
+          <label class="lbl" for="eventVenue">Lokasi / Venue Event</label>
+          <input type="text" id="eventVenue" placeholder="Cth: Gedung Serbaguna Bekasi">
+        </div>
+      </div>
+    </section>
 
-        <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+    <!-- 2. RINCIAN ITEM SEWA -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title-wrap">
+          <div class="icon-pill">2</div>
+          <h2 class="card-title">Rincian Item Sewa</h2>
+          <span id="itemCountBadge" class="count-pill">1 item</span>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="btn-amber" id="btnOpenCatalog">Pilih dari Katalog</button>
+          <button type="button" class="btn-dark" id="btnAddManual">+ Baris Manual</button>
+        </div>
+      </div>
+      <div class="item-head">
+        <div>Nama Item / Catatan</div>
+        <div>Qty &amp; Satuan</div>
+        <div class="tc">Durasi (Hari)</div>
+        <div class="tr">Harga Satuan (Rp)</div>
+        <div class="tr">Subtotal</div>
+      </div>
+      <div id="itemsContainer" class="items-list"></div>
+    </section>
 
-            <!-- SECTION 1: METADATA & CLIENT INFO -->
-            <section class="bg-[#18181b] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-md">
-                <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-zinc-800">
-                    <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center">
-                        <i data-lucide="file-text" class="w-4 h-4"></i>
-                    </div>
-                    <h2 class="text-sm sm:text-base font-bold text-white">1. Info Invoice &amp; Data Klien</h2>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mb-4">
-                    <div>
-                        <label for="adminName" class="block text-xs font-medium text-zinc-400 mb-1">Admin Input</label>
-                        <select id="adminName"
-                                class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
-                            <option value="Admin 1">Admin 1</option>
-                            <option value="Admin 2">Admin 2</option>
-                            <option value="Admin 3">Admin 3</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="invoiceNo" class="block text-xs font-medium text-zinc-400 mb-1">Nomor Invoice</label>
-                        <input type="text" id="invoiceNo" value="INV/SR/202612/002"
-                               class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-amber-400 font-bold outline-none transition-colors">
-                    </div>
-                    <div>
-                        <label for="invoiceDate" class="block text-xs font-medium text-zinc-400 mb-1">Tanggal Invoice</label>
-                        <input type="date" id="invoiceDate"
-                               class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-white outline-none [color-scheme:dark]">
-                    </div>
-                    <div>
-                        <label for="eventDate" class="block text-xs font-medium text-zinc-400 mb-1">Tanggal Event</label>
-                        <input type="date" id="eventDate"
-                               class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-white outline-none [color-scheme:dark]">
-                    </div>
-                    <div>
-                        <label for="paymentStatus" class="block text-xs font-medium text-zinc-400 mb-1">Status Pembayaran</label>
-                        <select id="paymentStatus"
-                                class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm font-bold text-white outline-none cursor-pointer">
-                            <option value="UNPAID">UNPAID (BELUM BAYAR)</option>
-                            <option value="DP">DP (SEBAGIAN)</option>
-                            <option value="LUNAS">LUNAS (PAID)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-3 border-t border-zinc-800/80">
-                    <div>
-                        <label for="clientName" class="block text-xs font-medium text-zinc-400 mb-1">Nama Klien / PIC</label>
-                        <input type="text" id="clientName" placeholder="Cth: PT. Event Jaya / Bpk. Budi"
-                               class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 outline-none">
-                    </div>
-                    <div>
-                        <label for="clientPhone" class="block text-xs font-medium text-zinc-400 mb-1">No. WhatsApp Klien</label>
-                        <input type="tel" id="clientPhone" placeholder="Cth: 081234567890"
-                               class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 outline-none">
-                    </div>
-                    <div>
-                        <label for="eventVenue" class="block text-xs font-medium text-zinc-400 mb-1">Lokasi / Venue Event</label>
-                        <input type="text" id="eventVenue" placeholder="Cth: Gedung Serbaguna Bekasi"
-                               class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 outline-none">
-                    </div>
-                </div>
-            </section>
-
-            <!-- SECTION 2: ITEM MANAGEMENT -->
-            <section class="bg-[#18181b] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-md">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-zinc-800">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center">
-                            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
-                        </div>
-                        <h2 class="text-sm sm:text-base font-bold text-white">2. Rincian Item Sewa</h2>
-                        <span id="itemCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400">0 item</span>
-                    </div>
-
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <button type="button" id="btnOpenCatalog"
-                                class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all active:scale-95 shadow-lg shadow-amber-500/15">
-                            <i data-lucide="search" class="w-4 h-4"></i>
-                            <span>Pilih dari Katalog</span>
-                        </button>
-                        <button type="button" id="btnAddManual"
-                                class="inline-flex items-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all active:scale-95">
-                            <i data-lucide="plus" class="w-4 h-4 text-amber-400"></i>
-                            <span>+ Baris Manual</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="hidden lg:grid lg:grid-cols-12 gap-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 px-3 pb-2">
-                    <div class="col-span-4">Nama Item / Catatan</div>
-                    <div class="col-span-2 text-center">Qty &amp; Satuan</div>
-                    <div class="col-span-2 text-center">Durasi (Hari)</div>
-                    <div class="col-span-2 text-right">Harga Satuan (Rp)</div>
-                    <div class="col-span-2 text-right pr-7">Subtotal</div>
-                </div>
-
-                <div id="itemsContainer" class="space-y-2.5"></div>
-            </section>
-
-            <!-- SECTION 3 & 4: PAYMENT DETAILS & TOTALS -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                <section class="lg:col-span-6 bg-[#18181b] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
-                    <div class="flex items-center gap-2.5 pb-3 border-b border-zinc-800">
-                        <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center">
-                            <i data-lucide="landmark" class="w-4 h-4"></i>
-                        </div>
-                        <h2 class="text-sm sm:text-base font-bold text-white">3. Info Rekening &amp; Catatan</h2>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label for="bankName" class="block text-[11px] text-zinc-400 mb-1">Nama Bank</label>
-                            <input type="text" id="bankName" value="BCA"
-                                   class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
-                        </div>
-                        <div>
-                            <label for="bankAccount" class="block text-[11px] text-zinc-400 mb-1">Nomor Rekening</label>
-                            <input type="text" id="bankAccount" value="1234567890"
-                                   class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label for="bankHolder" class="block text-[11px] text-zinc-400 mb-1">Atas Nama</label>
-                        <input type="text" id="bankHolder" value="SENARENT EQUIPMENT"
-                               class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
-                    </div>
-
-                    <div>
-                        <label for="invoiceNotes" class="block text-[11px] text-zinc-400 mb-1">Catatan / Syarat &amp; Ketentuan</label>
-                        <textarea id="invoiceNotes" rows="3"
-                                  class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs text-zinc-200 leading-relaxed outline-none resize-y">1. DP 50% diperlukan untuk mengunci jadwal/booking tanggal event.
+    <!-- 3 & 4. REKENING & RINGKASAN -->
+    <div class="split">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <div class="icon-pill">3</div>
+            <h2 class="card-title">Info Rekening &amp; Catatan</h2>
+          </div>
+        </div>
+        <div class="g2">
+          <div>
+            <label class="lbl" for="bankName">Nama Bank</label>
+            <input type="text" id="bankName" value="BCA">
+          </div>
+          <div>
+            <label class="lbl" for="bankAccount">Nomor Rekening</label>
+            <input type="text" id="bankAccount" value="1234567890">
+          </div>
+        </div>
+        <div class="mt12">
+          <label class="lbl" for="bankHolder">Atas Nama</label>
+          <input type="text" id="bankHolder" value="SENARENT EQUIPMENT">
+        </div>
+        <div class="mt12">
+          <label class="lbl" for="invoiceNotes">Catatan / Syarat &amp; Ketentuan</label>
+          <textarea id="invoiceNotes">1. DP 50% diperlukan untuk mengunci jadwal/booking tanggal event.
 2. Pelunasan sisa tagihan dilakukan paling lambat H-1 sebelum acara dimulai.
 3. Kerusakan atau kehilangan alat selama masa sewa menjadi tanggung jawab penyewa.</textarea>
-                    </div>
-                </section>
+        </div>
+      </section>
 
-                <section class="lg:col-span-6 bg-[#18181b] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
-                    <div class="flex items-center gap-2.5 pb-3 border-b border-zinc-800">
-                        <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center">
-                            <i data-lucide="calculator" class="w-4 h-4"></i>
-                        </div>
-                        <h2 class="text-sm sm:text-base font-bold text-white">4. Ringkasan Tagihan</h2>
-                    </div>
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <div class="icon-pill">4</div>
+            <h2 class="card-title">Ringkasan Tagihan</h2>
+          </div>
+        </div>
+        <div class="g2">
+          <div>
+            <label class="lbl" for="shippingFee">Ongkir &amp; Instalasi (Rp)</label>
+            <input type="number" id="shippingFee" value="0" min="0" step="10000">
+          </div>
+          <div>
+            <label class="lbl" for="discountAmount">Diskon (Rp)</label>
+            <input type="number" id="discountAmount" value="0" min="0" step="10000">
+          </div>
+        </div>
+        <div class="g2 mt12" style="align-items:end">
+          <label class="check-box">
+            <input type="checkbox" id="usePpn">
+            <span>Tambahkan PPN 11%</span>
+          </label>
+          <div>
+            <label class="lbl" for="dpAmount">DP / Uang Muka (Rp)</label>
+            <input type="number" id="dpAmount" class="dp-in" value="0" min="0" step="10000">
+          </div>
+        </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label for="shippingFee" class="block text-[11px] text-zinc-400 mb-1">Ongkir &amp; Instalasi (Rp)</label>
-                            <input type="number" id="shippingFee" value="0" min="0" step="10000"
-                                   class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
-                        </div>
-                        <div>
-                            <label for="discountAmount" class="block text-[11px] text-zinc-400 mb-1">Diskon (Rp)</label>
-                            <input type="number" id="discountAmount" value="0" min="0" step="10000"
-                                   class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
-                        </div>
-                    </div>
+        <div class="totals-box mt12">
+          <div class="t-row"><span>Subtotal Item</span><strong id="uiSubtotal">Rp 0</strong></div>
+          <div class="t-row"><span>Ongkir &amp; Instalasi</span><strong id="uiShipping">Rp 0</strong></div>
+          <div class="t-row t-green"><span>Diskon</span><span id="uiDiscount">- Rp 0</span></div>
+          <div class="t-row hidden" id="uiPpnRow"><span>PPN 11%</span><strong id="uiPpn">Rp 0</strong></div>
+          <div class="t-row t-grand"><span>Grand Total</span><strong id="uiGrandTotal">Rp 0</strong></div>
+          <div class="t-row t-green"><span>DP Masuk</span><span id="uiDp">- Rp 0</span></div>
+          <div class="t-row t-bal"><span>Sisa Tagihan</span><span id="uiBalance">Rp 0</span></div>
+        </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
-                        <label class="flex items-center gap-2.5 cursor-pointer bg-[#09090b] border border-zinc-800 hover:border-zinc-700 rounded-xl px-3.5 py-2.5 transition-colors">
-                            <input type="checkbox" id="usePpn" class="w-4 h-4 rounded accent-amber-500">
-                            <span class="text-xs font-medium text-zinc-200">Tambahkan PPN 11%</span>
-                        </label>
-                        <div>
-                            <label for="dpAmount" class="block text-[11px] text-zinc-400 mb-1">DP / Uang Muka (Rp)</label>
-                            <input type="number" id="dpAmount" value="0" min="0" step="10000"
-                                   class="w-full bg-[#09090b] border border-emerald-500/40 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm font-semibold text-emerald-400 outline-none">
-                        </div>
-                    </div>
-
-                    <div class="bg-[#09090b] border border-zinc-800 rounded-xl p-4 space-y-2 text-xs">
-                        <div class="flex justify-between text-zinc-400">
-                            <span>Subtotal Item</span>
-                            <span id="uiSubtotal" class="text-zinc-200 font-medium">Rp 0</span>
-                        </div>
-                        <div class="flex justify-between text-zinc-400">
-                            <span>Ongkir &amp; Instalasi</span>
-                            <span id="uiShipping" class="text-zinc-200 font-medium">Rp 0</span>
-                        </div>
-                        <div class="flex justify-between text-emerald-400">
-                            <span>Diskon</span>
-                            <span id="uiDiscount">- Rp 0</span>
-                        </div>
-                        <div id="uiPpnRow" class="hidden justify-between text-zinc-400">
-                            <span>PPN 11%</span>
-                            <span id="uiPpn" class="text-zinc-200 font-medium">Rp 0</span>
-                        </div>
-                        <div class="border-t border-zinc-800 pt-2 flex justify-between text-sm font-bold text-white">
-                            <span>Grand Total</span>
-                            <span id="uiGrandTotal" class="text-amber-400">Rp 0</span>
-                        </div>
-                        <div class="flex justify-between text-emerald-400">
-                            <span>DP Masuk</span>
-                            <span id="uiDp">- Rp 0</span>
-                        </div>
-                        <div class="flex justify-between text-sm font-extrabold text-rose-400 pt-1 border-t border-zinc-800/70">
-                            <span>Sisa Tagihan</span>
-                            <span id="uiBalance">Rp 0</span>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <button type="button" id="btnSaveSheet"
-                                class="sm:col-span-2 inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm py-3 rounded-xl transition-all active:scale-95">
-                            <i data-lucide="sheet" class="w-4 h-4"></i>
-                            <span>Simpan ke Rekap Sheet</span>
-                        </button>
-                        <button type="button" id="btnCopyWa"
-                                class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs py-2.5 rounded-xl transition-colors">
-                            <i data-lucide="copy" class="w-4 h-4"></i>
-                            <span>Salin Teks WA</span>
-                        </button>
-                        <button type="button" id="btnPrint"
-                                class="inline-flex items-center justify-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs py-2.5 rounded-xl border border-zinc-700 transition-colors">
-                            <i data-lucide="printer" class="w-4 h-4"></i>
-                            <span>Cetak PDF A4</span>
-                        </button>
-                    </div>
-                    <p id="sheetFeedback" class="text-xs text-zinc-400 min-h-[18px]"></p>
-                </section>
-            </div>
-
-            <!-- RIWAYAT LOKAL -->
-            <section class="bg-[#18181b] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-md">
-                <div class="flex items-center justify-between mb-3">
-                    <h2 class="text-sm font-bold text-white">Riwayat Cadangan Lokal</h2>
-                    <button type="button" id="btnExportCsv" class="text-xs text-amber-400 hover:underline">Export CSV</button>
-                </div>
-                <div id="historyList" class="space-y-2 text-xs text-zinc-400">Belum ada riwayat tersimpan.</div>
-            </section>
-        </main>
+        <div class="actions-grid mt12">
+          <button type="button" class="btn-amber full" id="btnSaveSheet">Simpan ke Rekap Sheet</button>
+          <button type="button" class="btn-green" id="btnCopyWa">Salin Teks WA</button>
+          <button type="button" class="btn-dark" id="btnPrint">Cetak PDF A4</button>
+        </div>
+        <p id="sheetFeedback" class="feedback"></p>
+      </section>
     </div>
 
-    <!-- CATALOG MODAL -->
-    <div id="catalogModal" class="no-print fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
-        <div class="bg-[#18181b] border border-zinc-700 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
-            <div class="p-4 border-b border-zinc-800 flex items-center justify-between gap-3">
-                <h3 class="font-bold text-white text-sm sm:text-base">Pilih Item dari Katalog</h3>
-                <button type="button" id="btnCloseCatalog" class="text-zinc-400 hover:text-white text-sm px-2 py-1">Tutup</button>
-            </div>
-            <div class="p-4 border-b border-zinc-800 space-y-3">
-                <input type="text" id="catalogSearch" placeholder="Cari tenda, kursi, meja, backdrop, panggung..."
-                       class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-white outline-none">
-                <div id="catalogCategories" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-            </div>
-            <div id="catalogList" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
-        </div>
+    <!-- RIWAYAT LOKAL -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Riwayat Cadangan Lokal</h2>
+        <button type="button" class="btn-amber-soft" id="btnExportCsv">Export CSV</button>
+      </div>
+      <div id="historyList" class="items-list" style="font-size:12px;color:#a1a1aa">Belum ada riwayat tersimpan.</div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL KATALOG -->
+<div id="catalogModal" class="no-print modal-bg hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <strong>Pilih Item dari Katalog</strong>
+      <button type="button" class="btn-dark" id="btnCloseCatalog">Tutup</button>
     </div>
-
-    <!-- PRINT A4 VIEW -->
-    <div id="printInvoice" class="hidden">
-        <div class="flex justify-between items-start border-b-2 border-zinc-900 pb-4 mb-5">
-            <div>
-                <h1 class="text-2xl font-extrabold tracking-tight text-zinc-900">SENARENT EQUIPMENT</h1>
-                <p class="text-xs text-zinc-600">Jl. BKKBN No. 38, RT.002/RW.008, Mustikajaya, Kota Bekasi &bull; WA: 0858-1759-8733</p>
-            </div>
-            <div class="text-right">
-                <div class="text-lg font-extrabold text-zinc-900">INVOICE</div>
-                <div id="pInvNo" class="text-xs font-semibold text-zinc-700"></div>
-                <div id="pStatus" class="text-xs font-bold mt-1"></div>
-            </div>
-        </div>
-        <div class="grid grid-cols-2 gap-4 text-xs mb-5">
-            <div>
-                <div class="font-bold text-zinc-500 uppercase">Kepada Klien</div>
-                <div id="pClient" class="font-semibold text-zinc-900"></div>
-                <div id="pPhone" class="text-zinc-600"></div>
-                <div id="pVenue" class="text-zinc-600"></div>
-            </div>
-            <div class="text-right">
-                <div id="pDate" class="text-zinc-700"></div>
-                <div id="pEventDate" class="text-zinc-700"></div>
-                <div id="pAdmin" class="text-zinc-500"></div>
-            </div>
-        </div>
-        <table class="pdf-table text-xs mb-5">
-            <thead>
-                <tr>
-                    <th class="text-left">Item</th>
-                    <th class="text-center">Qty</th>
-                    <th class="text-center">Hari</th>
-                    <th class="text-right">Harga</th>
-                    <th class="text-right">Subtotal</th>
-                </tr>
-            </thead>
-            <tbody id="pItemsBody"></tbody>
-        </table>
-        <div class="grid grid-cols-2 gap-6 text-xs">
-            <div class="space-y-1">
-                <div class="font-bold text-zinc-800">Pembayaran Transfer</div>
-                <div id="pBank"></div>
-                <div class="font-bold text-zinc-800 pt-2">Catatan</div>
-                <pre id="pNotes" class="whitespace-pre-wrap font-sans text-zinc-600"></pre>
-            </div>
-            <div class="space-y-1.5">
-                <div class="flex justify-between"><span>Subtotal</span><span id="pSub"></span></div>
-                <div class="flex justify-between"><span>Ongkir &amp; Instalasi</span><span id="pShip"></span></div>
-                <div class="flex justify-between"><span>Diskon</span><span id="pDisc"></span></div>
-                <div class="flex justify-between"><span>PPN 11%</span><span id="pPpn"></span></div>
-                <div class="flex justify-between font-bold border-t border-zinc-300 pt-1"><span>Grand Total</span><span id="pGrand"></span></div>
-                <div class="flex justify-between"><span>DP Masuk</span><span id="pDp"></span></div>
-                <div class="flex justify-between font-extrabold border-t border-zinc-300 pt-1"><span>Sisa Tagihan</span><span id="pBal"></span></div>
-            </div>
-        </div>
+    <div class="modal-tools">
+      <input type="text" id="catalogSearch" placeholder="Cari tenda, kursi, meja, backdrop, panggung...">
+      <div id="catalogCategories" class="cat-bar"></div>
     </div>
+    <div id="catalogList" class="modal-list"></div>
+  </div>
+</div>
 
-    <script>
-        (function () {
-            const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxe4QOBcetb8LB1F0qCwIq-oI0tiNJTikT_eGHxQ5wI0JFPwHEojMH060P2HP1ClYOiJw/exec';
-            const HISTORY_KEY = 'senarent_invoice_history_v1';
+<!-- PRINT A4 -->
+<div id="printInvoice">
+  <div class="p-head">
+    <div>
+      <h1 style="margin:0;font-size:20px">SENARENT EQUIPMENT</h1>
+      <div style="font-size:11px;color:#4b5563">Jl. BKKBN No. 38, RT.002/RW.008, Mustikajaya, Kota Bekasi &bull; WA: 0858-1759-8733</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:16px;font-weight:800">INVOICE</div>
+      <div id="pInvNo" style="font-weight:700"></div>
+      <div id="pStatus" style="font-weight:700;margin-top:2px"></div>
+    </div>
+  </div>
+  <div class="p-grid">
+    <div>
+      <div style="font-weight:700;color:#6b7280;text-transform:uppercase">Kepada Klien</div>
+      <div id="pClient" style="font-weight:700"></div>
+      <div id="pPhone"></div>
+      <div id="pVenue"></div>
+    </div>
+    <div style="text-align:right">
+      <div id="pDate"></div>
+      <div id="pEventDate"></div>
+      <div id="pAdmin"></div>
+    </div>
+  </div>
+  <table class="p-tbl">
+    <thead>
+      <tr>
+        <th>Item</th><th class="tc">Qty</th><th class="tc">Hari</th><th class="tr">Harga</th><th class="tr">Subtotal</th>
+      </tr>
+    </thead>
+    <tbody id="pItemsBody"></tbody>
+  </table>
+  <div class="p-grid">
+    <div>
+      <div style="font-weight:700">Pembayaran Transfer</div>
+      <div id="pBank" style="margin-bottom:8px"></div>
+      <div style="font-weight:700">Catatan</div>
+      <pre id="pNotes" style="white-space:pre-wrap;font-family:inherit;color:#4b5563;margin:3px 0 0"></pre>
+    </div>
+    <div style="display:grid;gap:5px">
+      <div style="display:flex;justify-content:space-between"><span>Subtotal</span><span id="pSub"></span></div>
+      <div style="display:flex;justify-content:space-between"><span>Ongkir &amp; Instalasi</span><span id="pShip"></span></div>
+      <div style="display:flex;justify-content:space-between"><span>Diskon</span><span id="pDisc"></span></div>
+      <div style="display:flex;justify-content:space-between"><span>PPN 11%</span><span id="pPpn"></span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:800;border-top:1px solid #d1d5db;padding-top:4px"><span>Grand Total</span><span id="pGrand"></span></div>
+      <div style="display:flex;justify-content:space-between"><span>DP Masuk</span><span id="pDp"></span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:800;border-top:1px solid #d1d5db;padding-top:4px"><span>Sisa Tagihan</span><span id="pBal"></span></div>
+    </div>
+  </div>
+</div>
 
-            const CATALOG = [
-                { name: 'Kursi Tiffany', cat: 'Kursi & Sofa', unit: 'unit', price: 35000 },
-                { name: 'Kursi Banquet', cat: 'Kursi & Sofa', unit: 'unit', price: 25000 },
-                { name: 'Kursi Futura', cat: 'Kursi & Sofa', unit: 'unit', price: 15000 },
-                { name: 'Round Table 120cm', cat: 'Meja & Barstool', unit: 'unit', price: 75000 },
-                { name: 'High Bar Table + Stool', cat: 'Meja & Barstool', unit: 'set', price: 180000 },
-                { name: 'Tenda Sarnafil 3x3m', cat: 'Tenda & Panggung', unit: 'unit', price: 550000 },
-                { name: 'Tenda Roder', cat: 'Tenda & Panggung', unit: 'm²', price: 95000, isArea: true },
-                { name: 'Panggung Rigging / Level', cat: 'Tenda & Panggung', unit: 'm²', price: 85000, isArea: true },
-                { name: 'Backdrop Custom', cat: 'Backdrop & Partisi R8', unit: 'm²', price: 165000, isArea: true },
-                { name: 'Partisi R8', cat: 'Backdrop & Partisi R8', unit: 'panel', price: 120000 },
-                { name: 'AC Standing 5 PK', cat: 'AC/Genset/Sound', unit: 'unit', price: 750000 },
-                { name: 'Genset Silent 40 KVA', cat: 'AC/Genset/Sound', unit: 'unit', price: 1500000 }
-            ];
+<script>
+(function () {
+  var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxe4QOBcetb8LB1F0qCwIq-oI0tiNJTikT_eGHxQ5wI0JFPwHEojMH060P2HP1ClYOiJw/exec';
+  var HISTORY_KEY = 'senarent_invoice_history_v1';
 
-            let items = [
-                { id: 'item_1', name: 'Tenda Sarnafil 3x3m', note: '', qty: 1, unit: 'unit', days: 1, price: 550000, isArea: false }
-            ];
-            let activeCategory = 'Semua';
+  var CATALOG = [
+    { name: 'Kursi Tiffany', cat: 'Kursi & Sofa', unit: 'unit', price: 35000 },
+    { name: 'Kursi Banquet', cat: 'Kursi & Sofa', unit: 'unit', price: 25000 },
+    { name: 'Kursi Futura', cat: 'Kursi & Sofa', unit: 'unit', price: 15000 },
+    { name: 'Round Table 120cm', cat: 'Meja & Barstool', unit: 'unit', price: 75000 },
+    { name: 'High Bar Table + Stool', cat: 'Meja & Barstool', unit: 'set', price: 180000 },
+    { name: 'Tenda Sarnafil 3x3m', cat: 'Tenda & Panggung', unit: 'unit', price: 550000 },
+    { name: 'Tenda Roder', cat: 'Tenda & Panggung', unit: 'm²', price: 95000, isArea: true },
+    { name: 'Panggung Rigging / Level', cat: 'Tenda & Panggung', unit: 'm²', price: 85000, isArea: true },
+    { name: 'Backdrop Custom', cat: 'Backdrop & Partisi R8', unit: 'm²', price: 165000, isArea: true },
+    { name: 'Partisi R8', cat: 'Backdrop & Partisi R8', unit: 'panel', price: 120000 },
+    { name: 'AC Standing 5 PK', cat: 'AC/Genset/Sound', unit: 'unit', price: 750000 },
+    { name: 'Genset Silent 40 KVA', cat: 'AC/Genset/Sound', unit: 'unit', price: 1500000 }
+  ];
 
-            const $ = (id) => document.getElementById(id);
-            const rp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
-            const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  var items = [{ id: 'it_1', name: 'Tenda Sarnafil 3x3m', note: '', qty: 1, unit: 'unit', days: 1, price: 550000, isArea: false }];
+  var activeCat = 'Semua';
 
-            function refreshIcons() {
-                try { if (window.lucide && window.lucide.createIcons) window.lucide.createIcons(); } catch (e) {}
-            }
+  function $(id) { return document.getElementById(id); }
+  function rp(n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
 
-            function initDates() {
-                const today = new Date().toISOString().slice(0, 10);
-                if ($('invoiceDate')) $('invoiceDate').value = today;
-                if ($('eventDate')) $('eventDate').value = today;
-            }
+  function initDates() {
+    var today = new Date().toISOString().slice(0, 10);
+    $('invoiceDate').value = today;
+    $('eventDate').value = today;
+  }
 
-            function addItem(it) {
-                items.push({
-                    id: 'item_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-                    name: it.name || '',
-                    note: it.note || '',
-                    qty: Math.max(1, Number(it.qty) || 1),
-                    unit: it.unit || 'unit',
-                    days: Math.max(1, Number(it.days) || 1),
-                    price: Math.max(0, Number(it.price) || 0),
-                    isArea: Boolean(it.isArea)
-                });
-                renderItems();
-                syncAll();
-            }
+  function addItem(it) {
+    items.push({
+      id: 'it_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+      name: it.name || '', note: it.note || '',
+      qty: Math.max(1, Number(it.qty) || 1),
+      unit: it.unit || 'unit',
+      days: Math.max(1, Number(it.days) || 1),
+      price: Math.max(0, Number(it.price) || 0),
+      isArea: Boolean(it.isArea)
+    });
+    renderItems(); syncAll();
+  }
 
-            function renderItems() {
-                const box = $('itemsContainer');
-                if ($('itemCountBadge')) $('itemCountBadge').textContent = items.length + ' item';
-                if (!box) return;
-                box.innerHTML = '';
+  function renderItems() {
+    var box = $('itemsContainer');
+    $('itemCountBadge').textContent = items.length + ' item';
+    box.innerHTML = '';
+    if (!items.length) {
+      box.innerHTML = '<div style="text-align:center;color:#71717a;font-size:12px;padding:18px;border:1px dashed #27272a;border-radius:12px">Belum ada item. Klik "Pilih dari Katalog" atau "+ Baris Manual".</div>';
+      return;
+    }
 
-                if (!items.length) {
-                    box.innerHTML = '<div class="text-center text-xs text-zinc-500 py-6 border border-dashed border-zinc-800 rounded-xl">Belum ada item. Klik "Pilih dari Katalog" atau "+ Baris Manual".</div>';
-                    return;
-                }
+    items.forEach(function (it, idx) {
+      var row = document.createElement('div');
+      row.className = 'item-row';
+      var sub = (it.qty || 0) * (it.days || 1) * (it.price || 0);
+      var areaHtml = it.isArea
+        ? '<div class="area-helper"><span>Ukuran:</span><button type="button" class="area-chip" data-a="12">3×4m (12)</button><button type="button" class="area-chip" data-a="18">3×6m (18)</button><button type="button" class="area-chip" data-a="24">4×6m (24)</button></div>'
+        : '';
 
-                items.forEach((it, idx) => {
-                    const row = document.createElement('div');
-                    row.className = 'bg-[#09090b] border border-zinc-800 rounded-xl p-3 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center';
-                    const sub = (it.qty || 0) * (it.days || 1) * (it.price || 0);
+      row.innerHTML =
+        '<div class="item-name-col">' +
+          '<input type="text" data-f="name" value="' + esc(it.name) + '" placeholder="Nama item">' +
+          '<input type="text" class="item-note" data-f="note" value="' + esc(it.note) + '" placeholder="Catatan ukuran/warna (opsional)">' +
+          areaHtml +
+        '</div>' +
+        '<div class="qty-wrap">' +
+          '<input type="number" min="1" data-f="qty" value="' + it.qty + '">' +
+          '<input type="text" class="unit-in" data-f="unit" value="' + esc(it.unit) + '">' +
+        '</div>' +
+        '<div class="days-wrap">' +
+          '<button type="button" class="days-btn" data-d="-1">−</button>' +
+          '<input type="number" min="1" class="days-in" data-f="days" value="' + it.days + '">' +
+          '<button type="button" class="days-btn" data-d="1">+</button>' +
+        '</div>' +
+        '<div><input type="number" min="0" step="5000" data-f="price" value="' + it.price + '" style="text-align:right"></div>' +
+        '<div class="sub-col"><span id="sub_' + it.id + '" class="sub-val">' + rp(sub) + '</span><button type="button" class="btn-del" data-del="1">✕</button></div>';
 
-                    const areaHtml = it.isArea
-                        ? `<div class="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-amber-300">
-                               <span>Ukuran:</span>
-                               <button type="button" data-area="12" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700">3×4m (12)</button>
-                               <button type="button" data-area="18" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-7
+      row.querySelectorAll('input').forEach(function (inp) {
+        inp.addEventListener('input', function () {
+          var f = inp.dataset.f;
+          if (f === 'qty' || f === 'price') items[idx][f] = Math.max(0, Number(inp.value) || 0);
+          else if (f === 'days') items[idx][f] = Math.max(1, Number(inp.value) || 1);
+          else items[idx][f] = inp.value;
+          var sEl = $('sub_' + it.id);
+          if (sEl) sEl.textContent = rp((items[idx].qty || 0) * (items[idx].days || 1) * (items[idx].price || 0));
+          syncAll();
+        });
+      });
+      row.querySelectorAll('button[data-d]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          items[idx].days = Math.max(1, (items[idx].days || 1) + Number(b.dataset.d));
+          renderItems(); syncAll();
+        });
+      });
+      row.querySelectorAll('button[data-a]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          items[idx].qty = Number(b.dataset.a) || 1;
+          renderItems(); syncAll();
+        });
+      });
+      row.querySelector('button[data-del]').addEventListener('click', function () {
+        items.splice(idx, 1); renderItems(); syncAll();
+      });
+      box.appendChild(row);
+    });
+  }
+
+  function totals() {
+    var subtotal = items.reduce(function (s, it) { return s + ((it.qty || 0) * (it.days || 1) * (it.price || 0)); }, 0);
+    var shipping = Math.max(0, Number($('shippingFee').value) || 0);
+    var discount = Math.max(0, Number($('discountAmount').value) || 0);
+    var usePpn = $('usePpn').checked;
+    var taxable = Math.max(0, subtotal + shipping - discount);
+    var ppn = usePpn ? Math.round(taxable * 0.11) : 0;
+    var grandTotal = taxable + ppn;
+    var dp = Math.max(0, Number($('dpAmount').value) || 0);
+    return { subtotal: subtotal, shipping: shipping, discount: discount, ppn: ppn, grandTotal: grandTotal, dp: dp, balance: Math.max(0, grandTotal - dp), usePpn: usePpn };
+  }
+
+  function syncAll() {
+    var t = totals();
+    var st = $('paymentStatus').value;
+    var badge = $('headerStatusBadge');
+    badge.textContent = st;
+    badge.className = 'badge ' + (st === 'LUNAS' ? 'badge-lunas' : st === 'DP' ? 'badge-dp' : 'badge-unpaid');
+
+    $('uiSubtotal').textContent = rp(t.subtotal);
+    $('uiShipping').textContent = rp(t.shipping);
+    $('uiDiscount').textContent = '- ' + rp(t.discount);
+    $('uiPpnRow').classList.toggle('hidden', !t.usePpn);
+    $('uiPpn').textContent = rp(t.ppn);
+    $('uiGrandTotal').textContent = rp(t.grandTotal);
+    $('uiDp').textContent = '- ' + rp(t.dp);
+    $('uiBalance').textContent = rp(t.balance);
+
+    $('pInvNo').textContent = $('invoiceNo').value;
+    $('pStatus').textContent = 'STATUS: ' + st;
+    $('pClient').textContent = $('clientName').value || '-';
+    $('pPhone').textContent = 'WA: ' + ($('clientPhone').value || '-');
+    $('pVenue').textContent = 'Venue: ' + ($('eventVenue').value || '-');
+    $('pDate').textContent = 'Tanggal: ' + ($('invoiceDate').value || '-');
+    $('pEventDate').textContent = 'Event: ' + ($('eventDate').value || '-');
+    $('pAdmin').textContent = 'Admin: ' + $('adminName').value;
+    $('pBank').textContent = $('bankName').value + ' ' + $('bankAccount').value + ' a.n. ' + $('bankHolder').value;
+    $('pNotes').textContent = $('invoiceNotes').value;
+    $('pItemsBody').innerHTML = items.map(function (it) {
+      var s = (it.qty || 0) * (it.days || 1) * (it.price || 0);
+      return '<tr><td>' + esc(it.name) + (it.note ? ' (' + esc(it.note) + ')' : '') + '</td><td class="tc">' + it.qty + ' ' + esc(it.unit) + '</td><td class="tc">' + it.days + ' hr</td><td class="tr">' + rp(it.price) + '</td><td class="tr">' + rp(s) + '</td></tr>';
+    }).join('');
+    $('pSub').textContent = rp(t.subtotal);
+    $('pShip').textContent = rp(t.shipping);
+    $('pDisc').textContent = '- ' + rp(t.discount);
+    $('pPpn').textContent = rp(t.ppn);
+    $('pGrand').textContent = rp(t.grandTotal);
+    $('pDp').textContent = '- ' + rp(t.dp);
+    $('pBal').textContent = rp(t.balance);
+  }
+
+  function payload() {
+    var t = totals();
+    return {
+      invoiceNo: $('invoiceNo').value.trim(),
+      invoiceDate: $('invoiceDate').value,
+      adminName: $('adminName').value,
+      clientName: $('clientName').value.trim(),
+      clientPhone: $('clientPhone').value.trim(),
+      eventDate: $('eventDate').value,
+      venue: $('eventVenue').value.trim(),
+      itemsSummary: items.map(function (it) { return it.name + ' (' + it.qty + ' ' + it.unit + ' × ' + it.days + ' hr)'; }).join(', '),
+      subtotal: t.subtotal, deliveryFee: t.shipping, discount: t.discount, tax: t.ppn,
+      grandTotal: t.grandTotal, dpPaid: t.dp, balanceDue: t.balance,
+      status: $('paymentStatus').value, notes: $('invoiceNotes').value.trim()
+    };
+  }
+
+  function saveHistory(p) {
+    try {
+      var list = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      list.unshift(p);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 50)));
+      renderHistory();
+    } catch (e) {}
+  }
+
+  function renderHistory() {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch (e) {}
+    var box = $('historyList');
+    if (!list.length) { box.textContent = 'Belum ada riwayat tersimpan.'; return; }
+    box.innerHTML = list.map(function (r) {
+      return '<div class="hist-item"><div><strong style="color:#fbbf24">' + esc(r.invoiceNo) + '</strong> &bull; ' + esc(r.clientName || '-') + ' <span style="color:#71717a">(' + esc(r.adminName || '') + ')</span></div><div><strong>' + rp(r.grandTotal) + '</strong> &nbsp;<span style="background:#27272a;padding:2px 7px;border-radius:6px">' + esc(r.status) + '</span></div></div>';
+    }).join('');
+  }
+
+  function renderCatalog() {
+    var cats = ['Semua'];
+    CATALOG.forEach(function (c) { if (cats.indexOf(c.cat) === -1) cats.push(c.cat); });
+    var catBox = $('catalogCategories');
+    catBox.innerHTML = '';
+    cats.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cat-btn' + (activeCat === c ? ' active' : '');
+      b.textContent = c;
+      b.addEventListener('click', function () { activeCat = c; renderCatalog(); });
+      catBox.appendChild(b);
+    });
+
+    var q = ($('catalogSearch').value || '').toLowerCase();
+    var listBox = $('catalogList');
+    listBox.innerHTML = '';
+    CATALOG.filter(function (c) {
+      return (activeCat === 'Semua' || c.cat === activeCat) && c.name.toLowerCase().indexOf(q) !== -1;
+    }).forEach(function (c) {
+      var row = document.createElement('div');
+      row.className = 'cat-row';
+      row.innerHTML = '<div><div style="font-weight:700;font-size:13px">' + esc(c.name) + '</div><div style="font-size:11px;color:#a1a1aa">' + esc(c.cat) + ' &bull; ' + rp(c.price) + ' / ' + esc(c.unit) + '</div></div>';
+      var pick = document.createElement('button');
+      pick.type = 'button';
+      pick.className = 'btn-amber';
+      pick.textContent = 'Pilih';
+      pick.addEventListener('click', function () {
+        addItem({ name: c.name, unit: c.unit, price: c.price, days: 1, isArea: c.isArea });
+        $('catalogModal').classList.add('hidden');
+      });
+      row.appendChild(pick);
+      listBox.appendChild(row);
+    });
+  }
+
+  $('btnOpenCatalog').addEventListener('click', function () { renderCatalog(); $('catalogModal').classList.remove('hidden'); });
+  $('btnCloseCatalog').addEventListener('click', function () { $('catalogModal').classList.add('hidden'); });
+  $('catalogSearch').addEventListener('input', renderCatalog);
+  $('btnAddManual').addEventListener('click', function () { addItem({ name: '', unit: 'unit', qty: 1, days: 1, price: 0 }); });
+  $('btnPrint').addEventListener('click', function () { window.print(); });
+
+  $('btnSaveSheet').addEventListener('click', async function () {
+    var p = payload();
+    var fb = $('sheetFeedback');
+    var btn = $('btnSaveSheet');
+    btn.disabled = true;
+    fb.className = 'feedback fb-warn';
+    fb.textContent = 'Mengirim rekap ke Google Sheets...';
+    try {
+      await fetch(EXEC_URL, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(p)
+      });
+      saveHistory(p);
+      fb.className = 'feedback fb-ok';
+      fb.textContent = 'Terkirim ke rekap Sheet (' + p.invoiceNo + '). Cek tab Invoices.';
+    } catch (e) {
+      saveHistory(p);
+      fb.className = 'feedback fb-err';
+      fb.textContent = 'Gagal kirim online; tersimpan di riwayat lokal HP.';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('btnSyncNo').addEventListener('click', async function () {
+    var fb = $('sheetFeedback');
+    try {
+      var res = await fetch(EXEC_URL, { cache: 'no-store' });
+      var data = JSON.parse(await res.text());
+      var seq = String(Math.max(1, Number(data.nextSeq) || 1)).padStart(3, '0');
+      var ym = ($('invoiceDate').value || '2026-12-24').slice(0, 7).replace('-', '');
+      $('invoiceNo').value = 'INV/SR/' + ym + '/' + seq;
+      syncAll();
+      fb.className = 'feedback fb-ok';
+      fb.textContent = 'Nomor tersinkron dari Sheet: INV/SR/' + ym + '/' + seq;
+    } catch (e) {
+      fb.className = 'feedback fb-warn';
+      fb.textContent = 'Mode manual: nomor invoice tetap bisa diketik langsung.';
+    }
+  });
+
+  $('btnCopyWa').addEventListener('click', function () {
+    var p = payload();
+    var txt = [
+      'INVOICE - SENARENT EQUIPMENT',
+      'No: ' + p.invoiceNo + ' | Status: ' + p.status,
+      'Klien: ' + (p.clientName || '-') + ' (' + (p.venue || '-') + ')',
+      'Tanggal Event: ' + (p.eventDate || '-'),
+      'Item: ' + (p.itemsSummary || '-'),
+      'Total: ' + rp(p.grandTotal) + ' | DP: ' + rp(p.dpPaid) + ' | Sisa: ' + rp(p.balanceDue),
+      'Transfer: ' + $('bankName').value + ' ' + $('bankAccount').value + ' a.n. ' + $('bankHolder').value
+    ].join('\n');
+    if (navigator.clipboard) navigator.clipboard.writeText(txt);
+    $('sheetFeedback').className = 'feedback fb-ok';
+    $('sheetFeedback').textContent = 'Teks ringkasan WhatsApp disalin.';
+  });
+
+  $('btnExportCsv').addEventListener('click', function () {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch (e) {}
+    if (!list.length) return;
+    var h = ['No. Invoice','Tanggal','Admin','Klien','WA','Tanggal Event','Venue','Item','Subtotal','Ongkir','Diskon','PPN','Total','DP','Sisa','Status'];
+    var csv = [h].concat(list.map(function (r) {
+      return [r.invoiceNo,r.invoiceDate,r.adminName,r.clientName,r.clientPhone,r.eventDate,r.venue,r.itemsSummary,r.subtotal,r.deliveryFee,r.discount,r.tax,r.grandTotal,r.dpPaid,r.balanceDue,r.status];
+    })).map(function (row) {
+      return row.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"'; }).join(',');
+    }).join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = 'rekap-invoice-senarent.csv';
+    a.click();
+  });
+
+  $('btnReset').addEventListener('click', function () {
+    items = [{ id: 'it_' + Date.now(), name: '', note: '', qty: 1, unit: 'unit', days: 1, price: 0, isArea: false }];
+    ['clientName','clientPhone','eventVenue'].forEach(function (id) { $(id).value = ''; });
+    ['shippingFee','discountAmount','dpAmount'].forEach(function (id) { $(id).value = 0; });
+    $('usePpn').checked = false;
+    $('paymentStatus').value = 'UNPAID';
+    renderItems(); syncAll();
+  });
+
+  ['adminName','invoiceNo','invoiceDate','eventDate','paymentStatus','clientName','clientPhone','eventVenue','bankName','bankAccount','bankHolder','invoiceNotes','shippingFee','discountAmount','usePpn','dpAmount']
+    .forEach(function (id) {
+      $(id).addEventListener('input', syncAll);
+      $(id).addEventListener('change', syncAll);
+    });
+
+  initDates();
+  renderItems();
+  renderHistory();
+  syncAll();
+})();
+</script>
+</body>
+</html>
