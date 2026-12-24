@@ -91,6 +91,9 @@
   input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--amber); }
   input[type="date"] { color-scheme: dark; }
 
+  .disc-wrap { display: flex; gap: 6px; }
+  .disc-type { width: 74px; flex-shrink: 0; color: #fbbf24; font-weight: 800; padding: 9px 8px; }
+
   button, a.btn-link {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     border-radius: 10px; padding: 9px 13px; font-size: 12px; font-weight: 700;
@@ -376,8 +379,14 @@
             <input type="number" id="shippingFee" value="0" min="0" step="10000">
           </div>
           <div>
-            <label class="lbl" for="discountAmount">Diskon (Rp)</label>
-            <input type="number" id="discountAmount" value="0" min="0" step="10000">
+            <label class="lbl" for="discountAmount">Diskon (Rp / %)</label>
+            <div class="disc-wrap">
+              <select id="discountType" class="disc-type" aria-label="Tipe Diskon">
+                <option value="rp">Rp</option>
+                <option value="pct">%</option>
+              </select>
+              <input type="number" id="discountAmount" value="0" min="0" step="10000">
+            </div>
           </div>
         </div>
         <div id="minOrderNotice" class="min-note"></div>
@@ -395,7 +404,7 @@
         <div class="totals-box mt12">
           <div class="t-row"><span>Subtotal Item</span><strong id="uiSubtotal">Rp 0</strong></div>
           <div class="t-row"><span>Ongkir &amp; Instalasi</span><strong id="uiShipping">Rp 0</strong></div>
-          <div class="t-row t-green"><span>Diskon</span><span id="uiDiscount">- Rp 0</span></div>
+          <div class="t-row t-green"><span id="uiDiscountLabel">Diskon</span><span id="uiDiscount">- Rp 0</span></div>
           <div class="t-row hidden" id="uiPpnRow"><span>PPN 11%</span><strong id="uiPpn">Rp 0</strong></div>
           <div class="t-row t-grand"><span>Grand Total</span><strong id="uiGrandTotal">Rp 0</strong></div>
           <div class="t-row t-green"><span>DP Masuk</span><span id="uiDp">- Rp 0</span></div>
@@ -488,7 +497,7 @@
     <div style="display:grid;gap:5px">
       <div style="display:flex;justify-content:space-between"><span>Subtotal</span><span id="pSub"></span></div>
       <div style="display:flex;justify-content:space-between"><span>Ongkir &amp; Instalasi</span><span id="pShip"></span></div>
-      <div style="display:flex;justify-content:space-between"><span>Diskon</span><span id="pDisc"></span></div>
+      <div style="display:flex;justify-content:space-between"><span id="pDiscLabel">Diskon</span><span id="pDisc"></span></div>
       <div style="display:flex;justify-content:space-between"><span>PPN 11%</span><span id="pPpn"></span></div>
       <div style="display:flex;justify-content:space-between;font-weight:800;border-top:1px solid #d1d5db;padding-top:4px"><span>Grand Total</span><span id="pGrand"></span></div>
       <div style="display:flex;justify-content:space-between"><span>DP Masuk</span><span id="pDp"></span></div>
@@ -804,7 +813,10 @@
   function totals() {
     var subtotal = items.reduce(function (s, it) { return s + ((it.qty || 0) * (it.days || 1) * (it.price || 0)); }, 0);
     var shipInfo = effectiveShipping(subtotal);
-    var discount = Math.max(0, Number($('discountAmount').value) || 0);
+    var discType = $('discountType').value === 'pct' ? 'pct' : 'rp';
+    var rawDisc = Math.max(0, Number($('discountAmount').value) || 0);
+    var discPct = discType === 'pct' ? Math.min(100, rawDisc) : 0;
+    var discount = discType === 'pct' ? Math.round((subtotal * discPct) / 100) : rawDisc;
     var usePpn = $('usePpn').checked;
     var taxable = Math.max(0, subtotal + shipInfo.ship - discount);
     var ppn = usePpn ? Math.round(taxable * 0.11) : 0;
@@ -816,6 +828,8 @@
       topUp: shipInfo.topUp,
       minApplied: shipInfo.applied,
       minRule: shipInfo.rule,
+      discType: discType,
+      discInput: discType === 'pct' ? discPct : rawDisc,
       discount: discount,
       ppn: ppn,
       grandTotal: grandTotal,
@@ -836,8 +850,10 @@
       ? 'Auto Ongkir/Instalasi +' + rp(t.topUp) + ' (' + t.minRule.label + ').'
       : 'Aturan aktif: ' + t.minRule.label;
 
+    var discText = t.discType === 'pct' ? 'Diskon (' + t.discInput + '%)' : 'Diskon';
     $('uiSubtotal').textContent = rp(t.subtotal);
     $('uiShipping').textContent = rp(t.shipping);
+    $('uiDiscountLabel').textContent = discText;
     $('uiDiscount').textContent = '- ' + rp(t.discount);
     $('uiPpnRow').classList.toggle('hidden', !t.usePpn);
     $('uiPpn').textContent = rp(t.ppn);
@@ -861,6 +877,7 @@
     }).join('');
     $('pSub').textContent = rp(t.subtotal);
     $('pShip').textContent = rp(t.shipping);
+    $('pDiscLabel').textContent = discText;
     $('pDisc').textContent = '- ' + rp(t.discount);
     $('pPpn').textContent = rp(t.ppn);
     $('pGrand').textContent = rp(t.grandTotal);
@@ -871,7 +888,9 @@
   function payload() {
     var t = totals();
     var noteBase = $('invoiceNotes').value.trim();
-    var noteExtra = t.minApplied ? '\n[Auto Ongkir/Instalasi ' + rp(t.shipping) + ' - ' + t.minRule.label + ']' : '';
+    var noteParts = [];
+    if (t.minApplied) noteParts.push('[Auto Ongkir/Instalasi ' + rp(t.shipping) + ' - ' + t.minRule.label + ']');
+    if (t.discType === 'pct' && t.discInput > 0) noteParts.push('[Diskon ' + t.discInput + '% = ' + rp(t.discount) + ']');
     return {
       invoiceNo: $('invoiceNo').value.trim(),
       invoiceDate: $('invoiceDate').value,
@@ -881,9 +900,10 @@
       eventDate: $('eventDate').value,
       venue: $('eventVenue').value.trim(),
       itemsSummary: items.map(function (it) { return it.name + ' (' + it.qty + ' ' + it.unit + ' × ' + it.days + ' hr)'; }).join(', '),
-      subtotal: t.subtotal, deliveryFee: t.shipping, discount: t.discount, tax: t.ppn,
-      grandTotal: t.grandTotal, dpPaid: t.dp, balanceDue: t.balance,
-      status: $('paymentStatus').value, notes: noteBase + noteExtra
+      subtotal: t.subtotal, deliveryFee: t.shipping,
+      discountType: t.discType, discountInput: t.discInput, discount: t.discount,
+      tax: t.ppn, grandTotal: t.grandTotal, dpPaid: t.dp, balanceDue: t.balance,
+      status: $('paymentStatus').value, notes: noteBase + (noteParts.length ? '\n' + noteParts.join(' ') : '')
     };
   }
 
@@ -1004,16 +1024,21 @@
 
   $('btnCopyWa').addEventListener('click', function () {
     var p = payload();
-    var txt = [
+    var discLine = p.discount > 0
+      ? 'Diskon: -' + rp(p.discount) + (p.discountType === 'pct' ? ' (' + p.discountInput + '%)' : '')
+      : '';
+    var lines = [
       'INVOICE - SENARENT EQUIPMENT',
       'No: ' + p.invoiceNo + ' | Status: ' + p.status,
       'Klien: ' + (p.clientName || '-') + ' (' + (p.venue || '-') + ')',
       'Tanggal Event: ' + (p.eventDate || '-'),
       'Item: ' + (p.itemsSummary || '-'),
-      'Ongkir/Instalasi: ' + rp(p.deliveryFee),
-      'Total: ' + rp(p.grandTotal) + ' | DP: ' + rp(p.dpPaid) + ' | Sisa: ' + rp(p.balanceDue),
-      'Transfer: ' + $('bankName').value + ' ' + $('bankAccount').value + ' a.n. ' + $('bankHolder').value
-    ].join('\n');
+      'Ongkir/Instalasi: ' + rp(p.deliveryFee)
+    ];
+    if (discLine) lines.push(discLine);
+    lines.push('Total: ' + rp(p.grandTotal) + ' | DP: ' + rp(p.dpPaid) + ' | Sisa: ' + rp(p.balanceDue));
+    lines.push('Transfer: ' + $('bankName').value + ' ' + $('bankAccount').value + ' a.n. ' + $('bankHolder').value);
+    var txt = lines.join('\n');
     if (navigator.clipboard) navigator.clipboard.writeText(txt);
     $('sheetFeedback').className = 'feedback fb-ok';
     $('sheetFeedback').textContent = 'Teks ringkasan WhatsApp disalin.';
@@ -1023,9 +1048,9 @@
     var list = [];
     try { list = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch (e) {}
     if (!list.length) return;
-    var h = ['No. Invoice','Tanggal','Admin','Klien','WA','Tanggal Event','Venue','Item','Subtotal','Ongkir','Diskon','PPN','Total','DP','Sisa','Status'];
+    var h = ['No. Invoice','Tanggal','Admin','Klien','WA','Tanggal Event','Venue','Item','Subtotal','Ongkir','Tipe Diskon','Input Diskon','Diskon','PPN','Total','DP','Sisa','Status'];
     var csv = [h].concat(list.map(function (r) {
-      return [r.invoiceNo,r.invoiceDate,r.adminName,r.clientName,r.clientPhone,r.eventDate,r.venue,r.itemsSummary,r.subtotal,r.deliveryFee,r.discount,r.tax,r.grandTotal,r.dpPaid,r.balanceDue,r.status];
+      return [r.invoiceNo,r.invoiceDate,r.adminName,r.clientName,r.clientPhone,r.eventDate,r.venue,r.itemsSummary,r.subtotal,r.deliveryFee,r.discountType || 'rp',r.discountInput != null ? r.discountInput : r.discount,r.discount,r.tax,r.grandTotal,r.dpPaid,r.balanceDue,r.status];
     })).map(function (row) {
       return row.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"'; }).join(',');
     }).join('\n');
@@ -1039,12 +1064,13 @@
     items = [{ id: 'it_' + Date.now(), name: '', note: '', qty: 1, unit: 'unit', days: 1, price: 0, isArea: false }];
     ['clientName','clientPhone','eventVenue'].forEach(function (id) { $(id).value = ''; });
     ['shippingFee','discountAmount','dpAmount'].forEach(function (id) { $(id).value = 0; });
+    $('discountType').value = 'rp';
     $('usePpn').checked = false;
     $('paymentStatus').value = 'UNPAID';
     renderItems(); syncAll();
   });
 
-  ['adminName','invoiceNo','invoiceDate','eventDate','paymentStatus','clientName','clientPhone','eventVenue','bankName','bankAccount','bankHolder','invoiceNotes','shippingFee','discountAmount','usePpn','dpAmount']
+  ['adminName','invoiceNo','invoiceDate','eventDate','paymentStatus','clientName','clientPhone','eventVenue','bankName','bankAccount','bankHolder','invoiceNotes','shippingFee','discountType','discountAmount','usePpn','dpAmount']
     .forEach(function (id) {
       $(id).addEventListener('input', syncAll);
       $(id).addEventListener('change', syncAll);
