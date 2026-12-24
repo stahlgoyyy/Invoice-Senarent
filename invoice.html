@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENARENT EQUIPMENT - Invoice Resmi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+
+        /* Hilangkan panah spinner pada input number agar lebih rapi */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Pengaturan Cetak A4 Putih Bersih */
+        @media print {
+            @page {
+                size: A4;
+                margin: 12mm;
+            }
+            html, body {
+                background: #ffffff !important;
+                color: #111827 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                font-size: 11px !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #printInvoice {
+                display: block !important;
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #111827 !important;
+            }
+            table.pdf-table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+            }
+            table.pdf-table th,
+            table.pdf-table td {
+                border: 1px solid #d1d5db !important;
+                padding: 6px 8px !important;
+            }
+            table.pdf-table th {
+                background-color: #f3f4f6 !important;
+                color: #111827 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 font-sans antialiased min-h-screen pb-16">
+
+    <!-- ==================== ANTARMUKA EDITOR (DISEMBUNYIKAN SAAT PRINT) ==================== -->
+    <div class="no-print">
+        <!-- Header Branding -->
+        <header class="bg-zinc-900/95 backdrop-blur border-b border-zinc-800 sticky top-0 z-30 shadow-lg shadow-black/40">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <!-- Logo resmi dengan fallback SVG Monogram SR geometris -->
+                    <div class="flex-shrink-0 flex items-center justify-center">
+                        <img src="logo.png" alt="SENARENT EQUIPMENT" class="h-12 w-auto object-contain rounded-lg"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div style="display:none;" class="h-12 w-12 rounded-xl bg-zinc-950 border border-amber-500/40 items-center justify-center p-1.5">
+                            <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 18 H56 V32 H26 V46 H56 V82 H12 V68 H42 V58 H12 Z" fill="#F59E0B"/>
+                                <path d="M62 18 H88 V50 H76 L92 82 H76 L62 54 V82 H48 V18 Z M62 32 V40 H74 V32 Z" fill="#E4E4E7"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight">
+                                SENARENT <span class="text-amber-400">EQUIPMENT</span>
+                            </h1>
+                            <span id="headerStatusBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider border">
+                                UNPAID
+                            </span>
+                        </div>
+                        <p class="text-[11px] sm:text-xs text-zinc-400 leading-snug mt-0.5">
+                            Pembuat & Cetak Invoice Resmi Sewa Alat Event
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Kontak Cepat Header -->
+                <div class="flex items-center gap-2 flex-wrap text-xs">
+                    <span class="hidden md:inline-flex items-center gap-1.5 text-zinc-400 bg-zinc-950 px-3 py-1.5 rounded-lg border border-zinc-800">
+                        <i data-lucide="instagram" class="w-3.5 h-3.5 text-amber-400"></i>
+                        @sewaalatpesta_jakarta_
+                    </span>
+                    <a href="https://wa.me/6285817598733" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1.5 font-medium text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 rounded-lg border border-emerald-500/30 transition-colors">
+                        <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+                        WA 0858-1759-8733
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+
+            <!-- 1. INFO DOKUMEN & DATA KLIEN -->
+            <section class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-md">
+                <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-zinc-800">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                        </div>
+                        <h2 class="text-sm sm:text-base font-bold text-white">1. Info Invoice & Data Klien</h2>
+                    </div>
+                    <button type="button" onclick="resetInvoice()"
+                            class="text-xs text-zinc-400 hover:text-rose-400 flex items-center gap-1 transition-colors px-2 py-1 rounded-lg hover:bg-zinc-800">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>Reset</span>
+                    </button>
+                </div>
+
+                <!-- Baris Info Dokumen -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-4">
+                    <div>
+                        <label for="invoiceNo" class="block text-xs font-medium text-zinc-400 mb-1">Nomor Invoice</label>
+                        <input type="text" id="invoiceNo" oninput="syncAll()"
+                               class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-amber-400 font-bold outline-none transition-colors">
+                    </div>
+                    <div>
+                        <label for="invoiceDate" class="block text-xs font-medium text-zinc-400 mb-1">Tanggal Invoice</label>
+                        <input type="date" id="invoiceDate" oninput="syncAll()"
+                               class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-white outline-none [color-scheme:dark]">
+                    </div>
+                    <div>
+                        <label for="dueDate" class="block text-xs font-medium text-zinc-400 mb-1">Jatuh Tempo</label>
+                        <input type="date" id="dueDate" oninput="syncAll()"
+                               class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-white outline-none [color-scheme:dark]">
+                    </div>
+                    <div>
+                        <label for="paymentStatus" class="block text-xs font-medium text-zinc-400 mb-1">Status Pembayaran</label>
+                        <select id="paymentStatus" onchange="syncAll()"
+                                class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm font-bold text-white outline-none cursor-pointer">
+                            <option value="UNPAID">UNPAID (Belum Bayar)</option>
+                            <option value="DP">DP (Sebagian)</option>
+                            <option value="LUNAS">LUNAS</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Baris Data Klien -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-3 border-t border-zinc-800/80">
+                    <div>
+                        <label for="clientName" class="block text-xs font-medium text-zinc-400 mb-1">Nama Klien / Perusahaan</label>
+                        <input type="text" id="clientName" placeholder="Cth: PT. Event Nusantara / Bpk. Andi" oninput="syncAll()"
+                               class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 outline-none">
+                    </div>
+                    <div>
+                        <label for="clientPhone" class="block text-xs font-medium text-zinc-400 mb-1">No. WhatsApp Klien</label>
+                        <input type="tel" id="clientPhone" placeholder="Cth: 081234567890" oninput="syncAll()"
+                               class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 outline-none">
+                    </div>
+                    <div>
+                        <label for="eventNameDate" class="block text-xs font-medium text-zinc-400 mb-1">Nama / Tanggal Event</label>
+                        <input type="text" id="eventNameDate" placeholder="Cth: Gathering / 28 Des 2026" oninput="syncAll()"
+                               class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 outline-none">
+                    </div>
+                    <div>
+                        <label for="eventVenue" class="block text-xs font-medium text-zinc-400 mb-1">Lokasi / Venue</label>
+                        <input type="text" id="eventVenue" placeholder="Cth: Gedung Serbaguna Bekasi" oninput="syncAll()"
+                               class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 outline-none">
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. TABEL INPUT ITEM DINAMIS -->
+            <section class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-md">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-zinc-800">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                            <i data-lucide="list-plus" class="w-4 h-4"></i>
+                        </div>
+                        <h2 class="text-sm sm:text-base font-bold text-white">2. Rincian Item & Sewa</h2>
+                    </div>
+                    <button type="button" onclick="addItemRow()"
+                            class="inline-flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold px-3.5 py-2 rounded-xl transition-all active:scale-95">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Tambah Baris Item</span>
+                    </button>
+                </div>
+
+                <!-- Header Kolom (Desktop) -->
+                <div class="hidden md:grid grid-cols-12 gap-2.5 px-3 pb-2 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+                    <div class="col-span-4">Nama Item / Deskripsi</div>
+                    <div class="col-span-1 text-center">Qty / Luas</div>
+                    <div class="col-span-1 text-center">Satuan</div>
+                    <div class="col-span-1 text-center">Hari</div>
+                    <div class="col-span-2 text-right">Harga Satuan (Rp)</div>
+                    <div class="col-span-2 text-right">Subtotal</div>
+                    <div class="col-span-1 text-center">Aksi</div>
+                </div>
+
+                <!-- Container Baris Item -->
+                <div id="itemsContainer" class="space-y-3 md:space-y-2">
+                    <!-- Dirender lewat JavaScript -->
+                </div>
+            </section>
+
+            <!-- 3. KALKULASI TAGIHAN & INFO PEMBAYARAN -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                <!-- Kiri: Info Rekening & Catatan -->
+                <section class="lg:col-span-6 bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
+                    <div class="flex items-center gap-2.5 pb-3 border-b border-zinc-800">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                            <i data-lucide="landmark" class="w-4 h-4"></i>
+                        </div>
+                        <h2 class="text-sm sm:text-base font-bold text-white">3. Info Pembayaran & Catatan</h2>
+                    </div>
+
+                    <div class="space-y-3">
+                        <p class="text-xs font-semibold text-amber-400">Rekening Transfer</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="bankName" class="block text-[11px] text-zinc-400 mb-1">Nama Bank</label>
+                                <input type="text" id="bankName" value="BCA" placeholder="Cth: BCA / Mandiri / BRI" oninput="syncAll()"
+                                       class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                            </div>
+                            <div>
+                                <label for="bankAccount" class="block text-[11px] text-zinc-400 mb-1">No. Rekening</label>
+                                <input type="text" id="bankAccount" value="1234567890" placeholder="Cth: 1234567890" oninput="syncAll()"
+                                       class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="bankHolder" class="block text-[11px] text-zinc-400 mb-1">Atas Nama</label>
+                            <input type="text" id="bankHolder" value="SENARENT EQUIPMENT" placeholder="Cth: Nama Pemilik Rekening" oninput="syncAll()"
+                                   class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <label for="invoiceNotes" class="block text-xs font-semibold text-amber-400 mb-1.5">Catatan / Syarat & Ketentuan</label>
+                        <textarea id="invoiceNotes" rows="3" oninput="syncAll()"
+                                  class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs text-zinc-200 leading-relaxed outline-none resize-y">1. Pembayaran DP 50% diperlukan untuk mengunci jadwal/booking tanggal event.
+2. Pelunasan sisa tagihan dilakukan paling lambat H-1 sebelum acara dimulai.
+3. Kerusakan atau kehilangan alat selama masa sewa menjadi tanggung jawab penyewa.</textarea>
+                    </div>
+                </section>
+
+                <!-- Kanan: Ringkasan Tagihan & Tombol Aksi -->
+                <section class="lg:col-span-6 bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
+                    <div class="flex items-center gap-2.5 pb-3 border-b border-zinc-800">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                            <i data-lucide="calculator" class="w-4 h-4"></i>
+                        </div>
+                        <h2 class="text-sm sm:text-base font-bold text-white">4. Kalkulasi Tagihan</h2>
+                    </div>
+
+                    <!-- Input Biaya Tambahan, Diskon, PPN, DP -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="shippingInstallFee" class="block text-[11px] text-zinc-400 mb-1">Ongkir / Instalasi / Bongkar (Rp)</label>
+                            <input type="number" id="shippingInstallFee" value="0" min="0" step="10000" oninput="syncAll()"
+                                   class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                        </div>
+                        <div>
+                            <label for="discountAmount" class="block text-[11px] text-zinc-400 mb-1">Diskon / Potongan (Rp)</label>
+                            <input type="number" id="discountAmount" value="0" min="0" step="10000" oninput="syncAll()"
+                                   class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                        <label class="flex items-center gap-2.5 cursor-pointer bg-zinc-950 border border-zinc-800 hover:border-zinc-700 rounded-xl px-3.5 py-2.5 transition-colors">
+                            <input type="checkbox" id="usePpn" onchange="syncAll()" class="w-4 h-4 rounded accent-amber-500">
+                            <span class="text-xs font-medium text-zinc-200">Tambahkan PPN 11%</span>
+                        </label>
+                        <div>
+                            <label for="dpAmount" class="block text-[11px] text-zinc-400 mb-1">Pembayaran DP / Sudah Dibayar (Rp)</label>
+                            <input type="number" id="dpAmount" value="0" min="0" step="10000" oninput="syncAll()"
+                                   class="w-full bg-zinc-950 border border-emerald-500/40 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm font-semibold text-emerald-400 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Panel Ringkasan Angka -->
+                    <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-2 text-xs">
+                        <div class="flex justify-between text-zinc-400">
+                            <span>Subtotal Item</span>
+                            <span id="uiSubtotal" class="text-zinc-200 font-medium">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-zinc-400">
+                            <span>Ongkir / Instalasi</span>
+                            <span id="uiShipping" class="text-zinc-200 font-medium">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-emerald-400">
+                            <span>Diskon / Potongan</span>
+                            <span id="uiDiscount">- Rp 0</span>
+                        </div>
+                        <div id="uiPpnRow" class="hidden justify-between text-zinc-400">
+                            <span>PPN 11%</span>
+                            <span id="uiPpn" class="text-zinc-200 font-medium">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-2.5 border-t border-zinc-800">
+                            <span class="text-sm font-bold text-white">GRAND TOTAL</span>
+                            <span id="uiGrandTotal" class="text-lg sm:text-xl font-extrabold text-amber-400">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-emerald-400 pt-1">
+                            <span>DP / Sudah Dibayar</span>
+                            <span id="uiDp" class="font-semibold">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-2 border-t border-zinc-800/80">
+                            <span class="text-xs font-bold uppercase tracking-wider text-zinc-300">Sisa Tagihan (Balance Due)</span>
+                            <span id="uiBalanceDue" class="text-base font-extrabold text-white">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Aksi Utama -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                        <button type="button" onclick="copyWhatsAppText()"
+                                class="py-3 px-3 bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold rounded-xl border border-zinc-700 flex items-center justify-center gap-1.5 transition-all active:scale-95">
+                            <i data-lucide="copy" class="w-4 h-4 text-amber-400"></i>
+                            <span>Salin Teks WA</span>
+                        </button>
+                        <button type="button" onclick="sendViaWhatsApp()"
+                                class="py-3 px-3 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/20 transition-all active:scale-95">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>Kirim via WA</span>
+                        </button>
+                        <button type="button" onclick="printInvoicePDF()"
+                                class="py-3 px-3 bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold rounded-xl flex items-center justify-center gap-1.5 shadow-lg shadow-amber-500/20 transition-all active:scale-95">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            <span>Cetak / Simpan PDF</span>
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Footer Alamat Gudang -->
+        <footer class="max-w-6xl mx-auto px-4 sm:px-6 mt-8 pt-4 border-t border-zinc-800/80 text-center text-[11px] text-zinc-500 space-y-1">
+            <p class="font-semibold text-zinc-400">SENARENT EQUIPMENT</p>
+            <p>Jl. BKKBN No.38, RT.002/RW.008, Mustikajaya, Kec. Mustika Jaya, Kota Bekasi, Jawa Barat 17158</p>
+            <p>WA 0858-1759-8733 &bull; IG @sewaalatpesta_jakarta_</p>
+        </footer>
+    </div>
+
+    <!-- ==================== DOKUMEN INVOICE A4 (TAMPIL HANYA SAAT PRINT / PDF) ==================== -->
+    <div id="printInvoice" class="hidden bg-white text-gray-900 font-sans">
+        <!-- Kop Surat Invoice -->
+        <div class="flex items-start justify-between border-b-2 border-amber-500 pb-4 mb-5">
+            <div class="flex items-center gap-3.5">
+                <div class="flex-shrink-0 flex items-center justify-center">
+                    <img src="logo.png" alt="SENARENT EQUIPMENT" class="h-14 w-auto object-contain"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div style="display:none;" class="h-14 w-14 rounded-lg bg-zinc-900 items-center justify-center p-1.5">
+                        <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 18 H56 V32 H26 V46 H56 V82 H12 V68 H42 V58 H12 Z" fill="#F59E0B"/>
+                            <path d="M62 18 H88 V50 H76 L92 82 H76 L62 54 V82 H48 V18 Z M62 32 V40 H74 V32 Z" fill="#FFFFFF"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-extrabold tracking-tight text-gray-900">
+                        SENARENT <span class="text-amber-500">EQUIPMENT</span>
+                    </h1>
+                    <p class="text-[10px] text-gray-600 max-w-sm leading-snug mt-0.5">
+                        Jl. BKKBN No.38, RT.002/RW.008, Mustikajaya, Kec. Mustika Jaya, Kota Bekasi, Jawa Barat 17158
+                    </p>
+                    <p class="text-[10px] font-medium text-gray-800 mt-0.5">
+                        WA 0858-1759-8733 &bull; IG @sewaalatpesta_jakarta_
+                    </p>
+                </div>
+            </div>
+
+            <div class="text-right">
+                <h2 class="text-2xl font-black tracking-wider text-gray-900 uppercase">INVOICE</h2>
+                <p id="pdfInvoiceNo" class="text-xs font-bold text-amber-600 mt-0.5">INV/SR/202612/001</p>
+                <div class="mt-2">
+                    <span id="pdfStatusStamp" class="inline-block text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded border-2">
+                        UNPAID
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid Informasi Klien & Tanggal -->
+        <div class="grid grid-cols-2 gap-4 bg-gray-50 border border-gray-200 rounded-lg p-3.5 mb-5 text-[11px]">
+            <div class="space-y-1">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">Tagihan Kepada (Bill To)</p>
+                <p class="text-sm font-bold text-gray-900" id="pdfClientName">-</p>
+                <p class="text-gray-700">WhatsApp: <span id="pdfClientPhone">-</span></p>
+                <p class="text-gray-700">Event: <span id="pdfEventNameDate">-</span></p>
+                <p class="text-gray-700">Lokasi: <span id="pdfEventVenue">-</span></p>
+            </div>
+            <div class="space-y-1.5 text-right">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">Detail Dokumen</p>
+                <p class="text-gray-700">Tanggal Invoice: <strong id="pdfInvoiceDate" class="text-gray-900">-</strong></p>
+                <p class="text-gray-700">Jatuh Tempo: <strong id="pdfDueDate" class="text-gray-900">-</strong></p>
+                <p class="text-gray-700">Status: <strong id="pdfStatusText" class="text-gray-900">UNPAID</strong></p>
+            </div>
+        </div>
+
+        <!-- Tabel Rincian Item PDF -->
+        <table class="pdf-table text-[11px] mb-5">
+            <thead>
+                <tr>
+                    <th class="text-center w-9">No</th>
+                    <th class="text-left">Nama Item / Deskripsi</th>
+                    <th class="text-center w-16">Qty/Luas</th>
+                    <th class="text-center w-16">Satuan</th>
+                    <th class="text-center w-14">Hari</th>
+                    <th class="text-right w-28">Harga Satuan</th>
+                    <th class="text-right w-28">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody id="pdfItemsBody"></tbody>
+        </table>
+
+        <!-- Rekening, Catatan & Total PDF -->
+        <div class="flex justify-between gap-6 items-start mb-8">
+            <div class="flex-1 space-y-3">
+                <div class="border border-gray-200 rounded-lg p-3 bg-gray-50 text-[10px]">
+                    <p class="font-bold text-gray-900 uppercase tracking-wider mb-1">Informasi Pembayaran / Transfer</p>
+                    <p class="text-gray-700">Bank: <strong id="pdfBankName" class="text-gray-900">BCA</strong></p>
+                    <p class="text-gray-700">No. Rekening: <strong id="pdfBankAccount" class="text-gray-900 text-xs">1234567890</strong></p>
+                    <p class="text-gray-700">Atas Nama: <strong id="pdfBankHolder" class="text-gray-900">SENARENT EQUIPMENT</strong></p>
+                </div>
+                <div class="border border-gray-200 rounded-lg p-3 text-[10px]">
+                    <p class="font-bold text-gray-900 uppercase tracking-wider mb-1">Catatan / Syarat & Ketentuan</p>
+                    <p id="pdfNotes" class="text-gray-700 whitespace-pre-line leading-relaxed"></p>
+                </div>
+            </div>
+
+            <div class="w-72 text-[11px] space-y-1.5">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Subtotal Item</span>
+                    <span id="pdfSubtotal" class="font-medium text-gray-900">Rp 0</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Ongkir / Instalasi</span>
+                    <span id="pdfShipping" class="font-medium text-gray-900">Rp 0</span>
+                </div>
+                <div class="flex justify-between text-emerald-700">
+                    <span>Diskon / Potongan</span>
+                    <span id="pdfDiscount">- Rp 0</span>
+                </div>
+                <div id="pdfPpnRow" class="hidden justify-between">
+                    <span class="text-gray-600">PPN 11%</span>
+                    <span id="pdfPpn" class="font-medium text-gray-900">Rp 0</span>
+                </div>
+                <div class="flex justify-between border-t-2 border-gray-900 pt-1.5 text-sm font-extrabold text-gray-900">
+                    <span>GRAND TOTAL</span>
+                    <span id="pdfGrandTotal">Rp 0</span>
+                </div>
+                <div class="flex justify-between text-emerald-700 pt-1">
+                    <span>DP / Sudah Dibayar</span>
+                    <span id="pdfDp" class="font-semibold">Rp 0</span>
+                </div>
+                <div class="flex justify-between border-t border-gray-300 pt-1.5 text-xs font-extrabold text-gray-900 bg-amber-50 px-2 py-1.5 rounded">
+                    <span>SISA TAGIHAN</span>
+                    <span id="pdfBalanceDue">Rp 0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kolom Tanda Tangan -->
+        <div class="grid grid-cols-2 gap-10 mt-10 text-center text-[11px]">
+            <div>
+                <p class="text-gray-600">Hormat Kami,</p>
+                <p class="font-bold text-gray-900">SENARENT EQUIPMENT</p>
+                <div class="h-16"></div>
+                <p class="border-t border-gray-400 inline-block px-10 pt-1 text-gray-700">Keuangan / Admin</p>
+            </div>
+            <div>
+                <p class="text-gray-600">Penerima / Klien,</p>
+                <p class="font-bold text-gray-900" id="pdfSignClientTitle">-</p>
+                <div class="h-16"></div>
+                <p id="pdfSignClient" class="border-t border-gray-400 inline-block px-10 pt-1 text-gray-700">( .......................... )</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 -translate-y-3 no-print">
+        <div class="bg-zinc-800 border border-amber-500/40 text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-semibold">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toastText">Berhasil disalin!</span>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA & STATE ====================
+        const UNIT_OPTIONS = ['unit', 'set', 'm²', '/m', 'paket'];
+
+        let items = [
+            {
+                uid: 1,
+                name: 'Tenda Sarnafil 3x3M (1 Set)',
+                qty: 1,
+                unit: 'set',
+                days: 1,
+                price: 500000
+            },
+            {
+                uid: 2,
+                name: 'Tenda Plafon Dekor Serut (Contoh 3x6m)',
+                qty: 18,
+                unit: 'm²',
+                days: 1,
+                price: 35000
+            }
+        ];
+
+        // ==================== HELPERS ====================
+        function formatRp(num) {
+            return 'Rp ' + Math.round(num || 0).toLocaleString('id-ID');
+        }
+
+        function formatDateID(dateStr) {
+            if (!dateStr) return '-';
+            try {
+                const d = new Date(dateStr + 'T00:00:00');
+                return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            } catch (e) {
+                return dateStr;
+            }
+        }
+
+        function escapeAttr(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function getTodayISO() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getDefaultInvoiceNo() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            return `INV/SR/${y}${m}/001`;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('opacity-0', '-translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-3');
+            }, 2400);
+        }
+
+        // ==================== MANAJEMEN BARIS ITEM ====================
+        function addItemRow() {
+            items.push({
+                uid: Date.now() + Math.floor(Math.random() * 1000),
+                name: '',
+                qty: 1,
+                unit: 'unit',
+                days: 1,
+                price: 0
+            });
+            renderItemRows();
+            syncAll();
+        }
+
+        function removeItemRow(uid) {
+            if (items.length <= 1) {
+                showToast('Minimal harus ada 1 baris item');
+                return;
+            }
+            items = items.filter(item => item.uid !== uid);
+            renderItemRows();
+            syncAll();
+        }
+
+        function updateItem(uid, field, value) {
+            const item = items.find(i => i.uid === uid);
+            if (!item) return;
+
+            if (field === 'name' || field === 'unit') {
+                item[field] = value;
+            } else {
+                item[field] = Math.max(0, parseFloat(value) || 0);
+            }
+
+            // Update subtotal baris ini secara langsung tanpa re-render input agar fokus ketikan tidak hilang
+            const rowSubEl = document.getElementById(`row-sub-${uid}`);
+            if (rowSubEl) {
+                rowSubEl.textContent = formatRp(item.qty * item.days * item.price);
+            }
+            syncAll();
+        }
+
+        function renderItemRows() {
+            const container = document.getElementById('itemsContainer');
+            container.innerHTML = items.map((item, idx) => {
+                const subtotal = item.qty * item.days * item.price;
+                const unitOptionsHtml = UNIT_OPTIONS.map(u =>
+                    `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u}</option>`
+                ).join('');
+
+                return `
+                <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 md:p-2 grid grid-cols-12 gap-2 items-center transition-colors hover:border-zinc-700">
+                    <!-- Nama Item -->
+                    <div class="col-span-12 md:col-span-4">
+                        <label class="md:hidden block text-[10px] text-zinc-400 mb-1">Item #${idx + 1} - Nama / Deskripsi</label>
+                        <input type="text" value="${escapeAttr(item.name)}" placeholder="Cth: Kursi Tiffany Putih + Pita"
+                               oninput="updateItem(${item.uid}, 'name', this.value)"
+                               class="w-full bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-lg px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-600 outline-none">
+                    </div>
+
+                    <!-- Qty / Luas -->
+                    <div class="col-span-4 md:col-span-1">
+                        <label class="md:hidden block text-[10px] text-zinc-400 mb-1">Qty / Luas</label>
+                        <input type="number" step="0.5" min="0" value="${item.qty}"
+                               oninput="updateItem(${item.uid}, 'qty', this.value)"
+                               class="w-full bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-lg px-2 py-2 text-xs sm:text-sm text-center font-bold text-amber-400 outline-none">
+                    </div>
+
+                    <!-- Satuan -->
+                    <div class="col-span-4 md:col-span-1">
+                        <label class="md:hidden block text-[10px] text-zinc-400 mb-1">Satuan</label>
+                        <select onchange="updateItem(${item.uid}, 'unit', this.value)"
+                                class="w-full bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-lg px-1.5 py-2 text-xs text-white text-center outline-none cursor-pointer">
+                            ${unitOptionsHtml}
+                        </select>
+                    </div>
+
+                    <!-- Durasi (Hari) -->
+                    <div class="col-span-4 md:col-span-1">
+                        <label class="md:hidden block text-[10px] text-zinc-400 mb-1">Hari</label>
+                        <input type="number" step="1" min="0" value="${item.days}"
+                               oninput="updateItem(${item.uid}, 'days', this.value)"
+                               class="w-full bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-lg px-2 py-2 text-xs sm:text-sm text-center font-semibold text-white outline-none">
+                    </div>
+
+                    <!-- Harga Satuan -->
+                    <div class="col-span-6 md:col-span-2">
+                        <label class="md:hidden block text-[10px] text-zinc-400 mb-1">Harga Satuan (Rp)</label>
+                        <input type="number" step="1000" min="0" value="${item.price}"
+                               oninput="updateItem(${item.uid}, 'price', this.value)"
+                               class="w-full bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-lg px-2.5 py-2 text-xs sm:text-sm text-right text-white outline-none">
+                    </div>
+
+                    <!-- Subtotal -->
+                    <div class="col-span-5 md:col-span-2 flex flex-col justify-center items-end pr-1">
+                        <span class="md:hidden text-[10px] text-zinc-500">Subtotal</span>
+                        <span id="row-sub-${item.uid}" class="text-xs sm:text-sm font-bold text-amber-400">${formatRp(subtotal)}</span>
+                    </div>
+
+                    <!-- Hapus -->
+                    <div class="col-span-1 md:col-span-1 flex justify-end md:justify-center">
+                        <button type="button" onclick="removeItemRow(${item.uid})" title="Hapus baris"
+                                class="p-2 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ==================== KALKULASI & SINKRONISASI UI + PDF ====================
+        function getComputedTotals() {
+            const subtotal = items.reduce((sum, i) => sum + (i.qty * i.days * i.price), 0);
+            const shipping = Math.max(0, parseFloat(document.getElementById('shippingInstallFee').value) || 0);
+            const discount = Math.max(0, parseFloat(document.getElementById('discountAmount').value) || 0);
+            const usePpn = document.getElementById('usePpn').checked;
+
+            const baseForTax = Math.max(0, subtotal + shipping - discount);
+            const ppn = usePpn ? Math.round(baseForTax * 0.11) : 0;
+            const grandTotal = baseForTax + ppn;
+
+            const dp = Math.max(0, parseFloat(document.getElementById('dpAmount').value) || 0);
+            const balanceDue = Math.max(0, grandTotal - dp);
+
+            return { subtotal, shipping, discount, usePpn, ppn, grandTotal, dp, balanceDue };
+        }
+
+        function applyStatusStyles(status) {
+            const headerBadge = document.getElementById('headerStatusBadge');
+            const pdfStamp = document.getElementById('pdfStatusStamp');
+
+            headerBadge.textContent = status;
+            pdfStamp.textContent = status;
+
+            headerBadge.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider border ';
+            pdfStamp.className = 'inline-block text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded border-2 ';
+
+            if (status === 'LUNAS') {
+                headerBadge.className += 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40';
+                pdfStamp.className += 'bg-emerald-50 text-emerald-700 border-emerald-600';
+            } else if (status === 'DP') {
+                headerBadge.className += 'bg-amber-500/15 text-amber-400 border-amber-500/40';
+                pdfStamp.className += 'bg-amber-50 text-amber-700 border-amber-600';
+            } else {
+                headerBadge.className += 'bg-rose-500/15 text-rose-400 border-rose-500/40';
+                pdfStamp.className += 'bg-rose-50 text-rose-700 border-rose-600';
+            }
+        }
+
+        function syncAll() {
+            const t = getComputedTotals();
+            const status = document.getElementById('paymentStatus').value;
+            applyStatusStyles(status);
+
+            // Update Ringkasan UI
+            document.getElementById('uiSubtotal').textContent = formatRp(t.subtotal);
+            document.getElementById('uiShipping').textContent = formatRp(t.shipping);
+            document.getElementById('uiDiscount').textContent = '- ' + formatRp(t.discount);
+            document.getElementById('uiGrandTotal').textContent = formatRp(t.grandTotal);
+            document.getElementById('uiDp').textContent = formatRp(t.dp);
+            document.getElementById('uiBalanceDue').textContent = formatRp(t.balanceDue);
+
+            const uiPpnRow = document.getElementById('uiPpnRow');
+            if (t.usePpn) {
+                uiPpnRow.classList.remove('hidden');
+                uiPpnRow.classList.add('flex');
+                document.getElementById('uiPpn').textContent = formatRp(t.ppn);
+            } else {
+                uiPpnRow.classList.add('hidden');
+                uiPpnRow.classList.remove('flex');
+            }
+
+            // Sinkronisasi ke Template PDF Print
+            const invoiceNo = document.getElementById('invoiceNo').value.trim() || '-';
+            const invoiceDate = formatDateID(document.getElementById('invoiceDate').value);
+            const dueDate = formatDateID(document.getElementById('dueDate').value);
+            const clientName = document.getElementById('clientName').value.trim() || '-';
+            const clientPhone = document.getElementById('clientPhone').value.trim() || '-';
+            const eventNameDate = document.getElementById('eventNameDate').value.trim() || '-';
+            const eventVenue = document.getElementById('eventVenue').value.trim() || '-';
+
+            document.getElementById('pdfInvoiceNo').textContent = invoiceNo;
+            document.getElementById('pdfInvoiceDate').textContent = invoiceDate;
+            document.getElementById('pdfDueDate').textContent = dueDate;
+            document.getElementById('pdfStatusText').textContent = status;
+            document.getElementById('pdfClientName').textContent = clientName;
+            document.getElementById('pdfClientPhone').textContent = clientPhone;
+            document.getElementById('pdfEventNameDate').textContent = eventNameDate;
+            document.getElementById('pdfEventVenue').textContent = eventVenue;
+
+            document.getElementById('pdfSignClientTitle').textContent = clientName !== '-' ? clientName : 'Klien / Penyewa';
+            document.getElementById('pdfSignClient').textContent = clientName !== '-' ? `( ${clientName} )` : '( .......................... )';
+
+            // Tabel Item PDF
+            const tbody = document.getElementById('pdfItemsBody');
+            tbody.innerHTML = items.map((item, idx) => {
+                const rowSub = item.qty * item.days * item.price;
+                return `
+                    <tr>
+                        <td class="text-center">${idx + 1}</td>
+                        <td class="font-medium text-gray-900">${escapeAttr(item.name) || '-'}</td>
+                        <td class="text-center">${item.qty}</td>
+                        <td class="text-center">${item.unit}</td>
+                        <td class="text-center">${item.days}</td>
+                        <td class="text-right">${formatRp(item.price)}</td>
+                        <td class="text-right font-semibold">${formatRp(rowSub)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Rekening & Catatan PDF
+            document.getElementById('pdfBankName').textContent = document.getElementById('bankName').value.trim() || '-';
+            document.getElementById('pdfBankAccount').textContent = document.getElementById('bankAccount').value.trim() || '-';
+            document.getElementById('pdfBankHolder').textContent = document.getElementById('bankHolder').value.trim() || '-';
+            document.getElementById('pdfNotes').textContent = document.getElementById('invoiceNotes').value;
+
+            // Totals PDF
+            document.getElementById('pdfSubtotal').textContent = formatRp(t.subtotal);
+            document.getElementById('pdfShipping').textContent = formatRp(t.shipping);
+            document.getElementById('pdfDiscount').textContent = '- ' + formatRp(t.discount);
+            document.getElementById('pdfGrandTotal').textContent = formatRp(t.grandTotal);
+            document.getElementById('pdfDp').textContent = formatRp(t.dp);
+            document.getElementById('pdfBalanceDue').textContent = formatRp(t.balanceDue);
+
+            const pdfPpnRow = document.getElementById('pdfPpnRow');
+            if (t.usePpn) {
+                pdfPpnRow.classList.remove('hidden');
+                pdfPpnRow.classList.add('flex');
+                document.getElementById('pdfPpn').textContent = formatRp(t.ppn);
+            } else {
+                pdfPpnRow.classList.add('hidden');
+                pdfPpnRow.classList.remove('flex');
+            }
+        }
+
+        // ==================== OUTPUT: WHATSAPP & CETAK PDF ====================
+        function buildWhatsAppText() {
+            const t = getComputedTotals();
+            const invoiceNo = document.getElementById('invoiceNo').value.trim();
+            const status = document.getElementById('paymentStatus').value;
+            const invDate = formatDateID(document.getElementById('invoiceDate').value);
+            const dueDate = formatDateID(document.getElementById('dueDate').value);
+            const clientName = document.getElementById('clientName').value.trim() || '-';
+            const eventInfo = document.getElementById('eventNameDate').value.trim() || '-';
+            const venue = document.getElementById('eventVenue').value.trim() || '-';
+            const bankName = document.getElementById('bankName').value.trim() || '-';
+            const bankAcc = document.getElementById('bankAccount').value.trim() || '-';
+            const bankHolder = document.getElementById('bankHolder').value.trim() || '-';
+
+            let lines = [
+                `*INVOICE RESMI - SENARENT EQUIPMENT*`,
+                `No: ${invoiceNo}`,
+                `Status: *${status}*`,
+                `Tanggal: ${invDate} | Jatuh Tempo: ${dueDate}`,
+                `--------------------------------`,
+                `Klien: ${clientName}`,
+                `Event: ${eventInfo}`,
+                `Lokasi: ${venue}`,
+                ``,
+                `*RINCIAN ITEM:*`
+            ];
+
+            items.forEach((item, idx) => {
+                const sub = item.qty * item.days * item.price;
+                lines.push(`${idx + 1}. ${item.name || '-'}`);
+                lines.push(`   ${item.qty} ${item.unit} × ${item.days} hr × ${formatRp(item.price)} = *${formatRp(sub)}*`);
+            });
+
+            lines.push(``);
+            lines.push(`Subtotal: ${formatRp(t.subtotal)}`);
+            if (t.shipping > 0) lines.push(`Ongkir / Instalasi: ${formatRp(t.shipping)}`);
+            if (t.discount > 0) lines.push(`Diskon: -${formatRp(t.discount)}`);
+            if (t.usePpn) lines.push(`PPN 11%: ${formatRp(t.ppn)}`);
+            lines.push(`*GRAND TOTAL: ${formatRp(t.grandTotal)}*`);
+            lines.push(`DP / Dibayar: ${formatRp(t.dp)}`);
+            lines.push(`*SISA TAGIHAN: ${formatRp(t.balanceDue)}*`);
+            lines.push(`--------------------------------`);
+            lines.push(`*REKENING TRANSFER:*`);
+            lines.push(`${bankName} - ${bankAcc}`);
+            lines.push(`a.n. ${bankHolder}`);
+            lines.push(``);
+            lines.push(`Terima kasih atas kepercayaannya.`);
+            lines.push(`*SENARENT EQUIPMENT*`);
+            lines.push(`WA: 0858-1759-8733 | IG: @sewaalatpesta_jakarta_`);
+
+            return lines.join('\n');
+        }
+
+        function copyWhatsAppText() {
+            const text = buildWhatsAppText();
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Teks Invoice WhatsApp berhasil disalin!');
+            } catch (e) {
+                showToast('Gagal menyalin teks.');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function sendViaWhatsApp() {
+            let phone = document.getElementById('clientPhone').value.replace(/\D/g, '');
+            if (phone.startsWith('0')) {
+                phone = '62' + phone.slice(1);
+            } else if (!phone) {
+                phone = '6285817598733';
+            }
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(buildWhatsAppText())}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function printInvoicePDF() {
+            window.print();
+        }
+
+        function resetInvoice() {
+            const today = getTodayISO();
+            document.getElementById('invoiceNo').value = getDefaultInvoiceNo();
+            document.getElementById('invoiceDate').value = today;
+            document.getElementById('dueDate').value = today;
+            document.getElementById('paymentStatus').value = 'UNPAID';
+            document.getElementById('clientName').value = '';
+            document.getElementById('clientPhone').value = '';
+            document.getElementById('eventNameDate').value = '';
+            document.getElementById('eventVenue').value = '';
+            document.getElementById('shippingInstallFee').value = '0';
+            document.getElementById('discountAmount').value = '0';
+            document.getElementById('usePpn').checked = false;
+            document.getElementById('dpAmount').value = '0';
+
+            items = [
+                { uid: Date.now(), name: '', qty: 1, unit: 'unit', days: 1, price: 0 }
+            ];
+            renderItemRows();
+            syncAll();
+            showToast('Form invoice berhasil direset');
+        }
+
+        // ==================== INIT ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            const today = getTodayISO();
+            document.getElementById('invoiceNo').value = getDefaultInvoiceNo();
+            document.getElementById('invoiceDate').value = today;
+            document.getElementById('dueDate').value = today;
+            renderItemRows();
+            syncAll();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
