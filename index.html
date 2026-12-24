@@ -8,13 +8,11 @@
   :root {
     --bg: #09090b;
     --card: #18181b;
-    --card2: #0f0f12;
     --border: #27272a;
     --border2: #3f3f46;
     --text: #f4f4f5;
     --muted: #a1a1aa;
     --amber: #f59e0b;
-    --amber-d: #d97706;
     --green: #10b981;
     --red: #f43f5e;
   }
@@ -22,7 +20,6 @@
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.4; }
   body { padding-bottom: 48px; }
 
-  /* Header */
   .topbar {
     position: sticky; top: 0; z-index: 30;
     background: rgba(24,24,27,0.96); backdrop-filter: blur(8px);
@@ -53,7 +50,6 @@
 
   .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-  /* Layout */
   .wrap { max-width: 1020px; margin: 0 auto; padding: 18px 16px 0; display: grid; gap: 16px; }
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: 16px;
@@ -75,7 +71,6 @@
     background: rgba(245,158,11,0.18); color: #fbbf24;
   }
 
-  /* Grids */
   .g5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
   .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .g2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -83,7 +78,6 @@
   .mt12 { margin-top: 12px; }
   .pt12 { padding-top: 12px; border-top: 1px solid #232327; }
 
-  /* Inputs */
   label.lbl { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
   input, select, textarea {
     width: 100%; background: var(--bg); color: #fff;
@@ -97,7 +91,6 @@
   input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--amber); }
   input[type="date"] { color-scheme: dark; }
 
-  /* Buttons */
   button, a.btn-link {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     border-radius: 10px; padding: 9px 13px; font-size: 12px; font-weight: 700;
@@ -115,7 +108,6 @@
   .btn-del { background: transparent; color: #a1a1aa; padding: 6px 8px; }
   .btn-del:hover { color: var(--red); }
 
-  /* Items */
   .items-list { display: grid; gap: 10px; }
   .item-head {
     display: grid; grid-template-columns: 2.3fr 1.1fr 1fr 1.1fr 1.1fr; gap: 8px;
@@ -138,12 +130,12 @@
   .area-helper { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 11px; color: #fcd34d; margin-top: 2px; }
   .area-chip { background: #27272a; color: #e4e4e7; border: 1px solid #3f3f46; padding: 3px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; }
 
-  /* Totals box */
   .check-box {
     display: flex; align-items: center; gap: 9px; background: var(--bg);
     border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; cursor: pointer;
     font-size: 12px; font-weight: 600; color: #e4e4e7;
   }
+  .min-note { font-size: 11px; color: #fbbf24; margin-top: 4px; min-height: 15px; }
   .totals-box {
     background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
     display: grid; gap: 7px; font-size: 12px;
@@ -161,13 +153,11 @@
   .fb-warn { color: #fbbf24; }
   .fb-err { color: #fb7185; }
 
-  /* History */
   .hist-item {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
     background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 12px;
   }
 
-  /* Modal */
   .modal-bg {
     position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.82);
     display: flex; align-items: center; justify-content: center; padding: 14px;
@@ -194,7 +184,6 @@
     background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
   }
 
-  /* Responsive */
   @media (max-width: 860px) {
     .g5 { grid-template-columns: repeat(2, 1fr); }
     .g3 { grid-template-columns: 1fr; }
@@ -208,7 +197,6 @@
     .g5, .g2 { grid-template-columns: 1fr; }
   }
 
-  /* Print A4 */
   #printInvoice { display: none; }
   @media print {
     @page { size: A4; margin: 12mm; }
@@ -227,7 +215,6 @@
 <body>
 
 <div class="no-print">
-  <!-- HEADER -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -240,7 +227,7 @@
         </div>
         <div>
           <h1 class="brand-title">SENARENT <span>EQUIPMENT</span> <span id="headerStatusBadge" class="badge badge-unpaid">UNPAID</span></h1>
-          <p class="brand-sub">Jl. BKKBN No.38, Mustika Jaya, Bekasi &bull; WA: 0858-1759-8733 | 0813-8009-611  &bull; IG: @sewaalatpesta_jakarta_</p>
+          <p class="brand-sub">Mustika Jaya, Bekasi &bull; WA: 0858-1759-8733 | 0813-8009-611 &bull; IG: @senarent_equipmemt</p>
         </div>
       </div>
       <div class="top-actions">
@@ -252,7 +239,6 @@
   </header>
 
   <main class="wrap">
-    <!-- 1. INFO INVOICE & KLIEN -->
     <section class="card">
       <div class="card-head">
         <div class="card-title-wrap">
@@ -264,9 +250,9 @@
         <div>
           <label class="lbl" for="adminName">Admin Input</label>
           <select id="adminName">
-            <option value="Galih">Galih</option>
-            <option value="Sahrul">Sahrul</option>
-            <option value="Yoga A">Yoga A</option>
+            <option value="GALIH">GALIH</option>
+            <option value="YOGA A">YOGA A</option>
+            <option value="Admin 3">Admin 3</option>
           </select>
         </div>
         <div>
@@ -306,7 +292,6 @@
       </div>
     </section>
 
-    <!-- 2. RINCIAN ITEM SEWA -->
     <section class="card">
       <div class="card-head">
         <div class="card-title-wrap">
@@ -329,7 +314,6 @@
       <div id="itemsContainer" class="items-list"></div>
     </section>
 
-    <!-- 3 & 4. REKENING & RINGKASAN -->
     <div class="split">
       <section class="card">
         <div class="card-head">
@@ -369,7 +353,7 @@
         </div>
         <div class="g2">
           <div>
-            <label class="lbl" for="shippingFee">Ongkir &amp; Instalasi (Rp)</label>
+            <label class="lbl" for="shippingFee">Ongkir &amp; Instalasi Manual (Rp)</label>
             <input type="number" id="shippingFee" value="0" min="0" step="10000">
           </div>
           <div>
@@ -377,6 +361,7 @@
             <input type="number" id="discountAmount" value="0" min="0" step="10000">
           </div>
         </div>
+        <div id="minOrderNotice" class="min-note"></div>
         <div class="g2 mt12" style="align-items:end">
           <label class="check-box">
             <input type="checkbox" id="usePpn">
@@ -407,7 +392,6 @@
       </section>
     </div>
 
-    <!-- RIWAYAT LOKAL -->
     <section class="card">
       <div class="card-head">
         <h2 class="card-title">Riwayat Cadangan Lokal</h2>
@@ -418,7 +402,6 @@
   </main>
 </div>
 
-<!-- MODAL KATALOG -->
 <div id="catalogModal" class="no-print modal-bg hidden">
   <div class="modal">
     <div class="modal-head">
@@ -433,7 +416,6 @@
   </div>
 </div>
 
-<!-- PRINT A4 -->
 <div id="printInvoice">
   <div class="p-head">
     <div>
@@ -490,6 +472,7 @@
 (function () {
   var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxe4QOBcetb8LB1F0qCwIq-oI0tiNJTikT_eGHxQ5wI0JFPwHEojMH060P2HP1ClYOiJw/exec';
   var HISTORY_KEY = 'senarent_invoice_history_v1';
+  var MIN_ORDER = 1500000;
 
   var CATALOG = [
     { name: 'Kursi Tiffany', cat: 'Kursi & Sofa', unit: 'unit', price: 35000 },
@@ -601,38 +584,37 @@
     });
   }
 
-  function totals() {
-    var MIN_ORDER = 1500000;
   function effectiveShipping(rawSubtotal) {
-    var manualShip = Math.max(0, Number($('shippingFee').value) || 0); if (rawSubtotal > 0 && rawSubtotal < MIN_ORDER) {
-    var topUp = MIN_ORDER - rawSubtotal;
-    return Math.max(manualShip, topUp);
+    var manualShip = Math.max(0, Number($('shippingFee').value) || 0);
+    if (rawSubtotal > 0 && rawSubtotal < MIN_ORDER) {
+      var topUp = MIN_ORDER - rawSubtotal;
+      return { ship: Math.max(manualShip, topUp), topUp: topUp, applied: true };
+    }
+    return { ship: manualShip, topUp: 0, applied: false };
   }
-  return manualShip;
-}
 
-function totals() {
-  var subtotal = items.reduce(function (s, it) {
-    return s + ((it.qty || 0) * (it.days || 1) * (it.price || 0));
-  }, 0);
-  var shipping = effectiveShipping(subtotal);
-  var discount = Math.max(0, Number($('discountAmount').value) || 0);
-  var usePpn = $('usePpn').checked;
-  var taxable = Math.max(0, subtotal + shipping - discount);
-  var ppn = usePpn ? Math.round(taxable * 0.11) : 0;
-  var grandTotal = taxable + ppn;
-  var dp = Math.max(0, Number($('dpAmount').value) || 0);
-  return {
-    subtotal: subtotal,
-    shipping: shipping,
-    discount: discount,
-    ppn: ppn,
-    grandTotal: grandTotal,
-    dp: dp,
-    balance: Math.max(0, grandTotal - dp),
-    usePpn: usePpn
-  };
-}
+  function totals() {
+    var subtotal = items.reduce(function (s, it) { return s + ((it.qty || 0) * (it.days || 1) * (it.price || 0)); }, 0);
+    var shipInfo = effectiveShipping(subtotal);
+    var discount = Math.max(0, Number($('discountAmount').value) || 0);
+    var usePpn = $('usePpn').checked;
+    var taxable = Math.max(0, subtotal + shipInfo.ship - discount);
+    var ppn = usePpn ? Math.round(taxable * 0.11) : 0;
+    var grandTotal = taxable + ppn;
+    var dp = Math.max(0, Number($('dpAmount').value) || 0);
+    return {
+      subtotal: subtotal,
+      shipping: shipInfo.ship,
+      topUp: shipInfo.topUp,
+      minApplied: shipInfo.applied,
+      discount: discount,
+      ppn: ppn,
+      grandTotal: grandTotal,
+      dp: dp,
+      balance: Math.max(0, grandTotal - dp),
+      usePpn: usePpn
+    };
+  }
 
   function syncAll() {
     var t = totals();
@@ -640,6 +622,10 @@ function totals() {
     var badge = $('headerStatusBadge');
     badge.textContent = st;
     badge.className = 'badge ' + (st === 'LUNAS' ? 'badge-lunas' : st === 'DP' ? 'badge-dp' : 'badge-unpaid');
+
+    $('minOrderNotice').textContent = t.minApplied
+      ? 'Subtotal < Rp 1.500.000: selisih ' + rp(t.topUp) + ' otomatis masuk ke Ongkir & Instalasi.'
+      : '';
 
     $('uiSubtotal').textContent = rp(t.subtotal);
     $('uiShipping').textContent = rp(t.shipping);
@@ -675,6 +661,8 @@ function totals() {
 
   function payload() {
     var t = totals();
+    var noteBase = $('invoiceNotes').value.trim();
+    var noteExtra = t.minApplied ? '\n[Auto Min. Order Rp 1.500.000: ongkir/instalasi ' + rp(t.shipping) + ']' : '';
     return {
       invoiceNo: $('invoiceNo').value.trim(),
       invoiceDate: $('invoiceDate').value,
@@ -686,7 +674,7 @@ function totals() {
       itemsSummary: items.map(function (it) { return it.name + ' (' + it.qty + ' ' + it.unit + ' × ' + it.days + ' hr)'; }).join(', '),
       subtotal: t.subtotal, deliveryFee: t.shipping, discount: t.discount, tax: t.ppn,
       grandTotal: t.grandTotal, dpPaid: t.dp, balanceDue: t.balance,
-      status: $('paymentStatus').value, notes: $('invoiceNotes').value.trim()
+      status: $('paymentStatus').value, notes: noteBase + noteExtra
     };
   }
 
@@ -801,6 +789,7 @@ function totals() {
       'Klien: ' + (p.clientName || '-') + ' (' + (p.venue || '-') + ')',
       'Tanggal Event: ' + (p.eventDate || '-'),
       'Item: ' + (p.itemsSummary || '-'),
+      'Ongkir/Instalasi: ' + rp(p.deliveryFee),
       'Total: ' + rp(p.grandTotal) + ' | DP: ' + rp(p.dpPaid) + ' | Sisa: ' + rp(p.balanceDue),
       'Transfer: ' + $('bankName').value + ' ' + $('bankAccount').value + ' a.n. ' + $('bankHolder').value
     ].join('\n');
