@@ -602,11 +602,9 @@
   }
 
   function totals() {
-var MIN_ORDER = 1500000;
-
-function effectiveShipping(rawSubtotal) {
-  var manualShip = Math.max(0, Number($('shippingFee').value) || 0);
-  if (rawSubtotal > 0 && rawSubtotal < MIN_ORDER) {
+    var MIN_ORDER = 1500000;
+  function effectiveShipping(rawSubtotal) {
+    var manualShip = Math.max(0, Number($('shippingFee').value) || 0); if (rawSubtotal > 0 && rawSubtotal < MIN_ORDER) {
     var topUp = MIN_ORDER - rawSubtotal;
     return Math.max(manualShip, topUp);
   }
