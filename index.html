@@ -4,47 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SENARENT EQUIPMENT - Invoice Resmi</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] }
-                }
-            }
+            theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } }
         };
     </script>
     <style>
         * { -webkit-tap-highlight-color: transparent; }
-
-        /* Hide scrollbars on horizontal pill containers */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-        /* Remove number input spinner arrows */
         input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        input[type=number] {
-            -moz-appearance: textfield;
-        }
-
-        /* Print Styles: Clean Crisp White A4 Official Invoice */
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
         @media print {
-            @page {
-                size: A4;
-                margin: 12mm;
-            }
+            @page { size: A4; margin: 12mm; }
             html, body {
                 background: #ffffff !important;
                 color: #111827 !important;
@@ -54,40 +33,20 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            .no-print {
-                display: none !important;
-            }
-            #printInvoice {
-                display: block !important;
-                width: 100% !important;
-                background: #ffffff !important;
-                color: #111827 !important;
-            }
-            table.pdf-table {
-                width: 100% !important;
-                border-collapse: collapse !important;
-            }
-            table.pdf-table th,
-            table.pdf-table td {
-                border: 1px solid #d1d5db !important;
-                padding: 6px 8px !important;
-            }
-            table.pdf-table th {
-                background-color: #f3f4f6 !important;
-                color: #111827 !important;
-            }
+            .no-print { display: none !important; }
+            #printInvoice { display: block !important; width: 100% !important; background: #ffffff !important; color: #111827 !important; }
+            table.pdf-table { width: 100% !important; border-collapse: collapse !important; }
+            table.pdf-table th, table.pdf-table td { border: 1px solid #d1d5db !important; padding: 6px 8px !important; }
+            table.pdf-table th { background-color: #f3f4f6 !important; color: #111827 !important; }
         }
     </style>
 </head>
 <body class="bg-[#09090b] text-zinc-100 font-sans antialiased min-h-screen pb-16">
 
-    <!-- ==================== ADMIN UI (HIDDEN ON PRINT) ==================== -->
     <div class="no-print">
-        <!-- Header Branding -->
         <header class="bg-[#18181b]/95 backdrop-blur border-b border-zinc-800 sticky top-0 z-30 shadow-lg shadow-black/40">
             <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <!-- Logo with crisp inline SVG SR monogram fallback -->
                     <div class="flex-shrink-0 flex items-center justify-center">
                         <img src="logo.png" alt="SENARENT EQUIPMENT" class="h-11 w-auto object-contain rounded-lg"
                              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
@@ -103,9 +62,7 @@
                             <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight">
                                 SENARENT <span class="text-amber-500">EQUIPMENT</span>
                             </h1>
-                            <span id="headerStatusBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider border">
-                                UNPAID
-                            </span>
+                            <span id="headerStatusBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider border">UNPAID</span>
                         </div>
                         <p class="text-[11px] sm:text-xs text-zinc-400 leading-snug mt-0.5">
                             Mustika Jaya, Bekasi &bull; WA: 0858-1759-8733 &bull; IG: @sewaalatpesta_jakarta_
@@ -113,7 +70,12 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" onclick="fetchNextInvoiceNo()"
+                            class="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-2 rounded-xl border border-amber-500/30 transition-colors">
+                        <i data-lucide="hash" class="w-3.5 h-3.5"></i>
+                        <span>Sync No.</span>
+                    </button>
                     <button type="button" onclick="resetInvoice()"
                             class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-300 hover:text-rose-400 bg-zinc-900 hover:bg-zinc-800 px-3 py-2 rounded-xl border border-zinc-700 transition-colors">
                         <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
@@ -129,8 +91,7 @@
         </header>
 
         <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
-
-            <!-- SECTION 1: METADATA & CLIENT INFO -->
+            <!-- 1. INFO INVOICE & KLIEN -->
             <section class="bg-[#18181b] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-md">
                 <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-zinc-800">
                     <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center">
@@ -139,11 +100,20 @@
                     <h2 class="text-sm sm:text-base font-bold text-white">1. Info Invoice &amp; Data Klien</h2>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mb-4">
+                    <div>
+                        <label for="adminName" class="block text-xs font-medium text-zinc-400 mb-1">Admin Input</label>
+                        <select id="adminName" onchange="syncAll()"
+                                class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                            <option value="Admin 1">Admin 1</option>
+                            <option value="Admin 2">Admin 2</option>
+                            <option value="Admin 3">Admin 3</option>
+                        </select>
+                    </div>
                     <div>
                         <label for="invoiceNo" class="block text-xs font-medium text-zinc-400 mb-1">Nomor Invoice</label>
                         <input type="text" id="invoiceNo" value="INV/SR/202612/001" oninput="syncAll()"
-                               class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-amber-400 font-bold outline-none transition-colors">
+                               class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-amber-400 font-bold outline-none">
                     </div>
                     <div>
                         <label for="invoiceDate" class="block text-xs font-medium text-zinc-400 mb-1">Tanggal Invoice</label>
@@ -151,24 +121,24 @@
                                class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-white outline-none [color-scheme:dark]">
                     </div>
                     <div>
-                        <label for="dueDate" class="block text-xs font-medium text-zinc-400 mb-1">Jatuh Tempo</label>
-                        <input type="date" id="dueDate" oninput="syncAll()"
+                        <label for="eventDate" class="block text-xs font-medium text-zinc-400 mb-1">Tanggal Event</label>
+                        <input type="date" id="eventDate" oninput="syncAll()"
                                class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-white outline-none [color-scheme:dark]">
                     </div>
                     <div>
-                        <label for="paymentStatus" class="block text-xs font-medium text-zinc-400 mb-1">Status Pembayaran</label>
+                        <label for="paymentStatus" class="block text-xs font-medium text-zinc-400 mb-1">Status Bayar</label>
                         <select id="paymentStatus" onchange="syncAll()"
-                                class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm font-bold text-white outline-none cursor-pointer">
-                            <option value="UNPAID">UNPAID (BELUM BAYAR)</option>
-                            <option value="DP">DP (SEBAGIAN)</option>
-                            <option value="LUNAS">LUNAS (PAID)</option>
+                                class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm font-bold text-white outline-none">
+                            <option value="UNPAID">UNPAID</option>
+                            <option value="DP">DP</option>
+                            <option value="LUNAS">LUNAS</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-3 border-t border-zinc-800/80">
                     <div>
-                        <label for="clientName" class="block text-xs font-medium text-zinc-400 mb-1">Nama Klien / Perusahaan</label>
+                        <label for="clientName" class="block text-xs font-medium text-zinc-400 mb-1">Nama Klien / PIC</label>
                         <input type="text" id="clientName" placeholder="Cth: PT. Event Jaya / Bpk. Budi" oninput="syncAll()"
                                class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 outline-none">
                     </div>
@@ -185,7 +155,7 @@
                 </div>
             </section>
 
-            <!-- SECTION 2: ITEM MANAGEMENT (NO GLOBAL DAYS!) -->
+            <!-- 2. RINCIAN ITEM SEWA (PER-ITEM DAYS ONLY) -->
             <section class="bg-[#18181b] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-md">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-zinc-800">
                     <div class="flex items-center gap-2.5">
@@ -198,7 +168,7 @@
 
                     <div class="flex items-center gap-2 flex-wrap">
                         <button type="button" onclick="openCatalogModal()"
-                                class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all active:scale-95 shadow-lg shadow-amber-500/15">
+                                class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all active:scale-95">
                             <i data-lucide="search" class="w-4 h-4"></i>
                             <span>Pilih dari Katalog</span>
                         </button>
@@ -210,7 +180,6 @@
                     </div>
                 </div>
 
-                <!-- Column Labels (Desktop) -->
                 <div class="hidden lg:grid lg:grid-cols-12 gap-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 px-3 pb-2">
                     <div class="col-span-4">Nama Item / Catatan</div>
                     <div class="col-span-2 text-center">Qty &amp; Satuan</div>
@@ -219,14 +188,11 @@
                     <div class="col-span-2 text-right pr-7">Subtotal</div>
                 </div>
 
-                <!-- Rows Container -->
                 <div id="itemsContainer" class="space-y-2.5"></div>
             </section>
 
-            <!-- SECTION 3 & 4: PAYMENT DETAILS & TOTALS -->
+            <!-- 3 & 4. REKENING & RINGKASAN -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-                <!-- Left: Bank Info & Terms -->
                 <section class="lg:col-span-6 bg-[#18181b] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
                     <div class="flex items-center gap-2.5 pb-3 border-b border-zinc-800">
                         <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center">
@@ -263,7 +229,6 @@
                     </div>
                 </section>
 
-                <!-- Right: Totals Summary & Actions -->
                 <section class="lg:col-span-6 bg-[#18181b] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
                     <div class="flex items-center gap-2.5 pb-3 border-b border-zinc-800">
                         <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center">
@@ -286,7 +251,7 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
-                        <label class="flex items-center gap-2.5 cursor-pointer bg-[#09090b] border border-zinc-800 hover:border-zinc-700 rounded-xl px-3.5 py-2.5 transition-colors">
+                        <label class="flex items-center gap-2.5 cursor-pointer bg-[#09090b] border border-zinc-800 hover:border-zinc-700 rounded-xl px-3.5 py-2.5">
                             <input type="checkbox" id="usePpn" onchange="syncAll()" class="w-4 h-4 rounded accent-amber-500">
                             <span class="text-xs font-medium text-zinc-200">Tambahkan PPN 11%</span>
                         </label>
@@ -297,7 +262,6 @@
                         </div>
                     </div>
 
-                    <!-- Live Totals Display -->
                     <div class="bg-[#09090b] border border-zinc-800 rounded-xl p-4 space-y-2 text-xs">
                         <div class="flex justify-between text-zinc-400">
                             <span>Subtotal Item</span>
@@ -315,927 +279,5 @@
                             <span>PPN 11%</span>
                             <span id="uiPpn" class="text-zinc-200 font-medium">Rp 0</span>
                         </div>
-                        <div class="flex justify-between items-center pt-2.5 border-t border-zinc-800">
-                            <span class="text-sm font-bold text-white">GRAND TOTAL</span>
-                            <span id="uiGrandTotal" class="text-lg sm:text-xl font-extrabold text-amber-500">Rp 0</span>
-                        </div>
-                        <div class="flex justify-between text-emerald-400 pt-1">
-                            <span>DP / Sudah Dibayar</span>
-                            <span id="uiDp" class="font-semibold">Rp 0</span>
-                        </div>
-                        <div class="flex justify-between items-center pt-2 border-t border-zinc-800/80">
-                            <span class="text-xs font-bold uppercase tracking-wider text-zinc-300">Sisa Tagihan (Balance Due)</span>
-                            <span id="uiBalanceDue" class="text-base font-extrabold text-white">Rp 0</span>
-                        </div>
-                    </div>
-
-                    <!-- Output Buttons -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-                        <button type="button" onclick="copyWhatsAppText()"
-                                class="py-3 px-3 bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold rounded-xl border border-zinc-700 flex items-center justify-center gap-1.5 transition-all active:scale-95">
-                            <i data-lucide="copy" class="w-4 h-4 text-amber-400"></i>
-                            <span>Salin Teks WA</span>
-                        </button>
-                        <button type="button" onclick="sendViaWhatsApp()"
-                                class="py-3 px-3 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/20 transition-all active:scale-95">
-                            <i data-lucide="send" class="w-4 h-4"></i>
-                            <span>Kirim via WA</span>
-                        </button>
-                        <button type="button" onclick="printInvoicePDF()"
-                                class="py-3 px-3 bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold rounded-xl flex items-center justify-center gap-1.5 shadow-lg shadow-amber-500/20 transition-all active:scale-95">
-                            <i data-lucide="printer" class="w-4 h-4"></i>
-                            <span>Cetak / Simpan PDF</span>
-                        </button>
-                    </div>
-                </section>
-            </div>
-        </main>
-    </div>
-
-    <!-- ==================== MODAL: PILIH DARI KATALOG ==================== -->
-    <div id="catalogModal" class="fixed inset-0 z-50 hidden no-print">
-        <div onclick="closeCatalogModal()" class="fixed inset-0 bg-black/75 backdrop-blur-sm"></div>
-        <div class="fixed inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center p-0 sm:p-4 pointer-events-none">
-            <div class="bg-[#18181b] border-t sm:border border-zinc-700 w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl shadow-2xl pointer-events-auto flex flex-col max-h-[85vh]">
-                <!-- Modal Header -->
-                <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between gap-3">
-                    <div>
-                        <h3 class="text-base font-bold text-white">Pilih Item dari Katalog</h3>
-                        <p class="text-xs text-zinc-400 mt-0.5">Klik item untuk langsung ditambahkan ke invoice (default Qty 1, 1 hari).</p>
-                    </div>
-                    <button type="button" onclick="closeCatalogModal()" class="p-2 rounded-xl bg-zinc-800 text-zinc-400 hover:text-white">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-
-                <!-- Search & Category Pills -->
-                <div class="px-5 pt-4 pb-2 space-y-3 border-b border-zinc-800/80">
-                    <div class="relative">
-                        <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-3 pointer-events-none"></i>
-                        <input type="text" id="catalogSearch" placeholder="Cari alat... (cth: futura, tiffany, sarnafil, ac)"
-                               oninput="renderCatalogList()"
-                               class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none">
-                    </div>
-                    <div id="catalogCategoryPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-                </div>
-
-                <!-- List -->
-                <div id="catalogList" class="p-5 overflow-y-auto space-y-2 flex-1"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL: SMART M² HELPER ==================== -->
-    <div id="areaHelperModal" class="fixed inset-0 z-50 hidden no-print">
-        <div onclick="closeAreaHelper()" class="fixed inset-0 bg-black/75 backdrop-blur-sm"></div>
-        <div class="fixed inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center p-0 sm:p-4 pointer-events-none">
-            <div class="bg-[#18181b] border-t sm:border border-zinc-700 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl pointer-events-auto overflow-hidden">
-                <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between gap-3">
-                    <div>
-                        <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
-                            <i data-lucide="ruler" class="w-4 h-4 text-amber-400"></i>
-                            Smart Helper Luas (m²)
-                        </h3>
-                        <p id="areaHelperItemName" class="text-xs text-zinc-400 mt-0.5 truncate">-</p>
-                    </div>
-                    <button type="button" onclick="closeAreaHelper()" class="p-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-
-                <div class="p-5 space-y-4">
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label for="helperP" class="block text-[11px] text-zinc-400 mb-1">Panjang (m)</label>
-                            <input type="number" id="helperP" min="0" step="0.5" placeholder="Cth: 3" oninput="onHelperDimChange()"
-                                   class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
-                        </div>
-                        <div>
-                            <label for="helperL" class="block text-[11px] text-zinc-400 mb-1">Lebar (m)</label>
-                            <input type="number" id="helperL" min="0" step="0.5" placeholder="Cth: 6" oninput="onHelperDimChange()"
-                                   class="w-full bg-[#09090b] border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
-                        </div>
-                    </div>
-
-                    <div class="text-center text-[11px] text-zinc-500">— ATAU input langsung total luas (m²) —</div>
-
-                    <div>
-                        <label for="helperTotalArea" class="block text-[11px] text-zinc-400 mb-1">Total Luas (m²)</label>
-                        <input type="number" id="helperTotalArea" min="1" step="0.5" placeholder="Cth: 18" oninput="onHelperAreaChange()"
-                               class="w-full bg-[#09090b] border border-amber-500/50 focus:border-amber-500 rounded-xl px-3 py-2 text-sm font-bold text-amber-400 outline-none">
-                    </div>
-
-                    <div id="helperSuggestionsBox" class="hidden bg-[#09090b] border border-zinc-800 rounded-xl p-3">
-                        <p class="text-[11px] text-amber-400 font-semibold mb-2">Rekomendasi Ukuran (klik untuk pilih):</p>
-                        <div id="helperSuggestionPills" class="flex flex-wrap gap-1.5"></div>
-                    </div>
-
-                    <button type="button" onclick="applyAreaHelper()"
-                            class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm rounded-xl transition-all">
-                        Terapkan ke Baris Item
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== PRINTABLE A4 INVOICE (PRINT ONLY) ==================== -->
-    <div id="printInvoice" class="hidden bg-white text-gray-900 font-sans">
-        <div class="flex items-start justify-between border-b-2 border-amber-500 pb-4 mb-5">
-            <div class="flex items-center gap-3.5">
-                <div class="flex-shrink-0 flex items-center justify-center">
-                    <img src="logo.png" alt="SENARENT EQUIPMENT" class="h-14 w-auto object-contain"
-                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <div style="display:none;" class="h-14 w-14 rounded-lg bg-[#27272A] items-center justify-center p-1.5">
-                        <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 18 H56 V32 H26 V46 H56 V82 H12 V68 H42 V58 H12 Z" fill="#F59E0B"/>
-                            <path d="M62 18 H88 V50 H76 L92 82 H76 L62 54 V82 H48 V18 Z M62 32 V40 H74 V32 Z" fill="#FFFFFF"/>
-                        </svg>
-                    </div>
-                </div>
-                <div>
-                    <h1 class="text-2xl font-extrabold tracking-tight text-gray-900">
-                        SENARENT <span class="text-amber-500">EQUIPMENT</span>
-                    </h1>
-                    <p class="text-[10px] text-gray-600 mt-0.5">
-                        Mustika Jaya, Bekasi &bull; WA: 0858-1759-8733 &bull; IG: @sewaalatpesta_jakarta_
-                    </p>
-                </div>
-            </div>
-
-            <div class="text-right">
-                <h2 class="text-2xl font-black tracking-wider text-gray-900 uppercase">INVOICE</h2>
-                <p id="pdfInvoiceNo" class="text-xs font-bold text-amber-600 mt-0.5">INV/SR/202612/001</p>
-                <div class="mt-2">
-                    <span id="pdfStatusStamp" class="inline-block text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded border-2">
-                        UNPAID
-                    </span>
-                </div>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-4 bg-gray-50 border border-gray-200 rounded-lg p-3.5 mb-5 text-[11px]">
-            <div class="space-y-1">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">Kepada (Bill To)</p>
-                <p class="text-sm font-bold text-gray-900" id="pdfClientName">-</p>
-                <p class="text-gray-700">WhatsApp: <span id="pdfClientPhone">-</span></p>
-                <p class="text-gray-700">Lokasi / Venue: <span id="pdfEventVenue">-</span></p>
-            </div>
-            <div class="space-y-1 text-right">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">Detail Invoice</p>
-                <p class="text-gray-700">Tanggal Invoice: <strong id="pdfInvoiceDate" class="text-gray-900">-</strong></p>
-                <p class="text-gray-700">Jatuh Tempo: <strong id="pdfDueDate" class="text-gray-900">-</strong></p>
-                <p class="text-gray-700">Status: <strong id="pdfStatusText" class="text-gray-900">UNPAID</strong></p>
-            </div>
-        </div>
-
-        <table class="pdf-table text-[11px] mb-5">
-            <thead>
-                <tr>
-                    <th class="text-center w-8">No</th>
-                    <th class="text-left">Item / Deskripsi</th>
-                    <th class="text-center w-24">Qty</th>
-                    <th class="text-center w-20">Durasi</th>
-                    <th class="text-right w-28">Harga</th>
-                    <th class="text-right w-28">Subtotal</th>
-                </tr>
-            </thead>
-            <tbody id="pdfItemsBody"></tbody>
-        </table>
-
-        <div class="flex justify-between gap-6 items-start mb-8">
-            <div class="flex-1 space-y-3">
-                <div class="border border-gray-200 rounded-lg p-3 bg-gray-50 text-[10px]">
-                    <p class="font-bold text-gray-900 uppercase tracking-wider mb-1">Rekening Pembayaran</p>
-                    <p class="text-gray-700">Bank: <strong id="pdfBankName" class="text-gray-900">BCA</strong></p>
-                    <p class="text-gray-700">No. Rekening: <strong id="pdfBankAccount" class="text-gray-900 text-xs">1234567890</strong></p>
-                    <p class="text-gray-700">Atas Nama: <strong id="pdfBankHolder" class="text-gray-900">SENARENT EQUIPMENT</strong></p>
-                </div>
-                <div class="border border-gray-200 rounded-lg p-3 text-[10px]">
-                    <p class="font-bold text-gray-900 uppercase tracking-wider mb-1">Catatan / Syarat &amp; Ketentuan</p>
-                    <p id="pdfNotes" class="text-gray-700 whitespace-pre-line leading-relaxed"></p>
-                </div>
-            </div>
-
-            <div class="w-72 text-[11px] space-y-1.5">
-                <div class="flex justify-between">
-                    <span class="text-gray-600">Subtotal Item</span>
-                    <span id="pdfSubtotal" class="font-medium text-gray-900">Rp 0</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-gray-600">Ongkir &amp; Instalasi</span>
-                    <span id="pdfShipping" class="font-medium text-gray-900">Rp 0</span>
-                </div>
-                <div class="flex justify-between text-emerald-700">
-                    <span>Diskon</span>
-                    <span id="pdfDiscount">- Rp 0</span>
-                </div>
-                <div id="pdfPpnRow" class="hidden justify-between">
-                    <span class="text-gray-600">PPN 11%</span>
-                    <span id="pdfPpn" class="font-medium text-gray-900">Rp 0</span>
-                </div>
-                <div class="flex justify-between border-t-2 border-gray-900 pt-1.5 text-sm font-extrabold text-gray-900">
-                    <span>GRAND TOTAL</span>
-                    <span id="pdfGrandTotal">Rp 0</span>
-                </div>
-                <div class="flex justify-between text-emerald-700 pt-1">
-                    <span>DP / Uang Muka</span>
-                    <span id="pdfDp" class="font-semibold">Rp 0</span>
-                </div>
-                <div class="flex justify-between border-t border-gray-300 pt-1.5 text-xs font-extrabold text-gray-900 bg-amber-50 px-2 py-1.5 rounded">
-                    <span>SISA TAGIHAN</span>
-                    <span id="pdfBalanceDue">Rp 0</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-10 mt-10 text-center text-[11px]">
-            <div>
-                <p class="text-gray-600">Hormat Kami,</p>
-                <p class="font-bold text-gray-900">SENARENT EQUIPMENT</p>
-                <div class="h-16"></div>
-                <p class="border-t border-gray-400 inline-block px-10 pt-1 text-gray-700">Keuangan / Admin</p>
-            </div>
-            <div>
-                <p class="text-gray-600">Penerima / Klien,</p>
-                <p class="font-bold text-gray-900" id="pdfSignClientTitle">-</p>
-                <div class="h-16"></div>
-                <p id="pdfSignClient" class="border-t border-gray-400 inline-block px-10 pt-1 text-gray-700">( .......................... )</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 -translate-y-3 no-print">
-        <div class="bg-zinc-800 border border-amber-500/40 text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-semibold">
-            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
-            <span id="toastText">Berhasil!</span>
-        </div>
-    </div>
-
-    <script>
-        // ==================== CATALOG DATA ====================
-        const CATALOG_ITEMS = [
-            { id: 1, name: "Kursi Futura Polos", price: 9000, category: "Kursi & Sofa", unit: "unit" },
-            { id: 2, name: "Kursi Futura Cover Rumbai", price: 13000, category: "Kursi & Sofa", unit: "unit" },
-            { id: 3, name: "Kursi Futura Cover Ketat + Pita", price: 18000, category: "Kursi & Sofa", unit: "unit" },
-            { id: 4, name: "Kursi Tiffany Putih/Gold", price: 35000, category: "Kursi & Sofa", unit: "unit" },
-            { id: 5, name: "Sofa VIP Single", price: 250000, category: "Kursi & Sofa", unit: "unit" },
-            { id: 6, name: "Sofa VIP Double", price: 500000, category: "Kursi & Sofa", unit: "unit" },
-
-            { id: 7, name: "Meja Bundar 120cm + Cover", price: 80000, category: "Meja & Barstool", unit: "unit" },
-            { id: 8, name: "Meja Bundar 160cm + Cover", price: 130000, category: "Meja & Barstool", unit: "unit" },
-            { id: 9, name: "Meja Bundar 180cm + Cover", price: 150000, category: "Meja & Barstool", unit: "unit" },
-            { id: 10, name: "Meja IBM + Cover", price: 120000, category: "Meja & Barstool", unit: "unit" },
-            { id: 11, name: "Meja Barstool", price: 150000, category: "Meja & Barstool", unit: "unit" },
-
-            { id: 12, name: "Tenda Sarnafil 3x3M", price: 500000, category: "Tenda & Panggung", unit: "set" },
-            { id: 13, name: "Tenda Sarnafil 5x5M", price: 700000, category: "Tenda & Panggung", unit: "set" },
-            { id: 14, name: "Tenda Roder", price: 65000, category: "Tenda & Panggung", unit: "m²" },
-            { id: 15, name: "Tenda Dekorasi VIP", price: 45000, category: "Tenda & Panggung", unit: "m²" },
-            { id: 16, name: "Panggung / Flooring", price: 120000, category: "Tenda & Panggung", unit: "m²" },
-            { id: 17, name: "Karpet Buana", price: 35000, category: "Tenda & Panggung", unit: "m²" },
-
-            { id: 18, name: "Backdrop Custom", price: 200000, category: "Backdrop & Partisi R8", unit: "m²" },
-            { id: 19, name: "Partisi R8", price: 150000, category: "Backdrop & Partisi R8", unit: "/m" },
-
-            { id: 20, name: "AC Standing 5PK", price: 750000, category: "AC/Genset/Sound", unit: "unit" },
-            { id: 21, name: "Genset 40 KVA", price: 2700000, category: "AC/Genset/Sound", unit: "unit" },
-            { id: 22, name: "Genset 60 KVA", price: 3200000, category: "AC/Genset/Sound", unit: "unit" },
-            { id: 23, name: "Genset 80 KVA", price: 3700000, category: "AC/Genset/Sound", unit: "unit" },
-            { id: 24, name: "Sound System", price: 1500000, category: "AC/Genset/Sound", unit: "paket" },
-
-            { id: 25, name: "Podium VIP", price: 600000, category: "Aksesoris", unit: "unit" },
-            { id: 26, name: "Tiang Antrian Q-Line", price: 90000, category: "Aksesoris", unit: "unit" },
-            { id: 27, name: "Mini Garden", price: 350000, category: "Aksesoris", unit: "/m" },
-            { id: 28, name: "Misty Fan", price: 350000, category: "Aksesoris", unit: "unit" }
-        ];
-
-        const CATEGORIES = [
-            "Semua",
-            "Kursi & Sofa",
-            "Meja & Barstool",
-            "Tenda & Panggung",
-            "Backdrop & Partisi R8",
-            "AC/Genset/Sound",
-            "Aksesoris"
-        ];
-
-        const UNIT_OPTIONS = ["unit", "set", "m²", "/m", "paket"];
-
-        // ==================== STATE ====================
-        let items = [
-            { uid: 1, name: "Tenda Sarnafil 3x3M", note: "", qty: 1, unit: "set", days: 1, price: 500000 },
-            { uid: 2, name: "Tenda Dekorasi VIP", note: "3×6m", qty: 18, unit: "m²", days: 1, price: 45000 }
-        ];
-        let activeCategory = "Semua";
-        let activeHelperUid = null;
-
-        // ==================== HELPERS ====================
-        function formatRp(num) {
-            return "Rp " + Math.round(Number(num) || 0).toLocaleString("id-ID");
-        }
-
-        function escapeAttr(str) {
-            return String(str || "")
-                .replace(/&/g, "&amp;")
-                .replace(/"/g, "&quot;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;");
-        }
-
-        function getTodayISO() {
-            const now = new Date();
-            const y = now.getFullYear();
-            const m = String(now.getMonth() + 1).padStart(2, "0");
-            const d = String(now.getDate()).padStart(2, "0");
-            return `${y}-${m}-${d}`;
-        }
-
-        function formatDateID(dateStr) {
-            if (!dateStr) return "-";
-            try {
-                const d = new Date(dateStr + "T00:00:00");
-                return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
-            } catch (e) {
-                return dateStr;
-            }
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById("toast");
-            const textEl = document.getElementById("toastText");
-            if (!toast || !textEl) return;
-            textEl.textContent = msg;
-            toast.classList.remove("opacity-0", "-translate-y-3");
-            toast.classList.add("opacity-100", "translate-y-0");
-            setTimeout(() => {
-                toast.classList.remove("opacity-100", "translate-y-0");
-                toast.classList.add("opacity-0", "-translate-y-3");
-            }, 2200);
-        }
-
-        function refreshIcons() {
-            if (window.lucide && typeof window.lucide.createIcons === "function") {
-                window.lucide.createIcons();
-            }
-        }
-
-        // ==================== CATALOG MODAL ====================
-        function openCatalogModal() {
-            const modal = document.getElementById("catalogModal");
-            if (!modal) return;
-            renderCatalogCategories();
-            renderCatalogList();
-            modal.classList.remove("hidden");
-            refreshIcons();
-        }
-
-        function closeCatalogModal() {
-            const modal = document.getElementById("catalogModal");
-            if (modal) modal.classList.add("hidden");
-        }
-
-        function setCatalogCategory(cat) {
-            activeCategory = cat;
-            renderCatalogCategories();
-            renderCatalogList();
-        }
-
-        function renderCatalogCategories() {
-            const el = document.getElementById("catalogCategoryPills");
-            if (!el) return;
-            el.innerHTML = CATEGORIES.map(cat => {
-                const active = activeCategory === cat;
-                return `<button type="button" onclick="setCatalogCategory('${cat}')"
-                    class="flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-all ${
-                        active ? "bg-amber-500 text-zinc-950 border-amber-500" : "bg-[#09090b] text-zinc-300 border-zinc-700 hover:border-zinc-500"
-                    }">${cat}</button>`;
-            }).join("");
-        }
-
-        function renderCatalogList() {
-            const listEl = document.getElementById("catalogList");
-            const searchEl = document.getElementById("catalogSearch");
-            if (!listEl) return;
-
-            const q = searchEl ? searchEl.value.trim().toLowerCase() : "";
-            const filtered = CATALOG_ITEMS.filter(item => {
-                const matchCat = activeCategory === "Semua" || item.category === activeCategory;
-                const matchQ = !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
-                return matchCat && matchQ;
-            });
-
-            if (filtered.length === 0) {
-                listEl.innerHTML = `<div class="text-center py-8 text-xs text-zinc-500">Item tidak ditemukan. Silakan gunakan tombol <strong>+ Baris Manual</strong>.</div>`;
-                return;
-            }
-
-            listEl.innerHTML = filtered.map(item => `
-                <button type="button" onclick="addFromCatalog(${item.id})"
-                        class="w-full text-left bg-[#09090b] hover:bg-zinc-900 border border-zinc-800 hover:border-amber-500/60 rounded-xl px-4 py-3 flex items-center justify-between gap-3 transition-all active:scale-[0.99]">
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2 mb-0.5">
-                            <span class="text-[10px] text-zinc-500">${item.category}</span>
-                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${
-                                item.unit === "m²" ? "bg-sky-500/15 text-sky-400" : "bg-zinc-800 text-zinc-300"
-                            }">${item.unit}</span>
-                        </div>
-                        <div class="text-xs sm:text-sm font-semibold text-white truncate">${item.name}</div>
-                    </div>
-                    <div class="text-right flex-shrink-0">
-                        <div class="text-xs sm:text-sm font-bold text-amber-400">${formatRp(item.price)}</div>
-                        <div class="text-[10px] text-zinc-500">/ ${item.unit}</div>
-                    </div>
-                </button>
-            `).join("");
-        }
-
-        function addFromCatalog(catalogId) {
-            const p = CATALOG_ITEMS.find(x => x.id === catalogId);
-            if (!p) return;
-            items.push({
-                uid: Date.now() + Math.floor(Math.random() * 10000),
-                name: p.name,
-                note: "",
-                qty: 1,
-                unit: p.unit,
-                days: 1,
-                price: p.price
-            });
-            closeCatalogModal();
-            renderItemRows();
-            syncAll();
-            showToast(`${p.name} ditambahkan`);
-        }
-
-        // ==================== SMART M² HELPER ====================
-        function openAreaHelper(uid) {
-            const item = items.find(i => i.uid === uid);
-            if (!item) return;
-            activeHelperUid = uid;
-            document.getElementById("areaHelperItemName").textContent = item.name || "Item m²";
-            document.getElementById("helperP").value = "";
-            document.getElementById("helperL").value = "";
-            const initialArea = item.qty > 1 ? item.qty : 18;
-            document.getElementById("helperTotalArea").value = initialArea;
-            renderAreaSuggestions(Math.round(initialArea));
-            document.getElementById("areaHelperModal").classList.remove("hidden");
-            refreshIcons();
-        }
-
-        function closeAreaHelper() {
-            document.getElementById("areaHelperModal").classList.add("hidden");
-            activeHelperUid = null;
-        }
-
-        function onHelperDimChange() {
-            const p = parseFloat(document.getElementById("helperP").value) || 0;
-            const l = parseFloat(document.getElementById("helperL").value) || 0;
-            if (p > 0 && l > 0) {
-                document.getElementById("helperTotalArea").value = +(p * l).toFixed(2);
-                document.getElementById("helperSuggestionsBox").classList.add("hidden");
-            }
-        }
-
-        function onHelperAreaChange() {
-            const area = parseFloat(document.getElementById("helperTotalArea").value) || 0;
-            document.getElementById("helperP").value = "";
-            document.getElementById("helperL").value = "";
-            if (area > 0 && Number.isInteger(area)) {
-                renderAreaSuggestions(area);
-            } else {
-                document.getElementById("helperSuggestionsBox").classList.add("hidden");
-            }
-        }
-
-        function renderAreaSuggestions(area) {
-            const box = document.getElementById("helperSuggestionsBox");
-            const pills = document.getElementById("helperSuggestionPills");
-            if (!box || !pills || area <= 0) return;
-
-            const combos = [];
-            for (let a = 1; a <= Math.sqrt(area); a++) {
-                if (area % a === 0) combos.push({ p: a, l: area / a });
-            }
-            combos.reverse();
-
-            if (combos.length > 0) {
-                pills.innerHTML = combos.map(c => `
-                    <button type="button" onclick="pickHelperCombo(${c.p}, ${c.l})"
-                            class="px-2.5 py-1 rounded-lg bg-[#18181b] hover:bg-amber-500 text-amber-400 hover:text-zinc-950 border border-amber-500/40 text-xs font-bold transition-all">
-                        ${c.p}×${c.l}m
-                    </button>
-                `).join("");
-                box.classList.remove("hidden");
-            } else {
-                box.classList.add("hidden");
-            }
-        }
-
-        function pickHelperCombo(p, l) {
-            document.getElementById("helperP").value = p;
-            document.getElementById("helperL").value = l;
-            document.getElementById("helperTotalArea").value = p * l;
-        }
-
-        function applyAreaHelper() {
-            const item = items.find(i => i.uid === activeHelperUid);
-            if (!item) return;
-            const area = Math.max(0.5, parseFloat(document.getElementById("helperTotalArea").value) || 1);
-            const p = parseFloat(document.getElementById("helperP").value) || 0;
-            const l = parseFloat(document.getElementById("helperL").value) || 0;
-            item.qty = area;
-            item.note = (p > 0 && l > 0) ? `${p}×${l}m` : `${area}m²`;
-            closeAreaHelper();
-            renderItemRows();
-            syncAll();
-            showToast(`Luas diterapkan: ${item.qty} m²`);
-        }
-
-        // ==================== ITEM ROW MANAGEMENT ====================
-        function addManualRow() {
-            items.push({
-                uid: Date.now() + Math.floor(Math.random() * 10000),
-                name: "",
-                note: "",
-                qty: 1,
-                unit: "unit",
-                days: 1,
-                price: 0
-            });
-            renderItemRows();
-            syncAll();
-            showToast("Baris manual ditambahkan");
-        }
-
-        function removeItemRow(uid) {
-            items = items.filter(i => i.uid !== uid);
-            renderItemRows();
-            syncAll();
-        }
-
-        function adjustItemDays(uid, delta) {
-            const item = items.find(i => i.uid === uid);
-            if (!item) return;
-            const next = Math.max(1, (parseInt(item.days, 10) || 1) + delta);
-            item.days = next;
-            const daysInput = document.getElementById(`days-input-${uid}`);
-            if (daysInput) daysInput.value = next;
-            updateRowSubtotal(uid);
-            syncAll();
-        }
-
-        function updateItemField(uid, field, value) {
-            const item = items.find(i => i.uid === uid);
-            if (!item) return;
-
-            if (field === "name" || field === "note") {
-                item[field] = value;
-            } else if (field === "unit") {
-                item.unit = value;
-                renderItemRows();
-            } else if (field === "days") {
-                item.days = Math.max(1, parseInt(value, 10) || 1);
-            } else {
-                item[field] = Math.max(0, parseFloat(value) || 0);
-            }
-
-            updateRowSubtotal(uid);
-            syncAll();
-        }
-
-        function updateRowSubtotal(uid) {
-            const item = items.find(i => i.uid === uid);
-            const subEl = document.getElementById(`row-sub-${uid}`);
-            if (!item || !subEl) return;
-            const effDays = Math.max(1, parseInt(item.days, 10) || 1);
-            subEl.textContent = formatRp(item.qty * effDays * item.price);
-        }
-
-        function renderItemRows() {
-            const container = document.getElementById("itemsContainer");
-            if (!container) return;
-
-            if (items.length === 0) {
-                container.innerHTML = `<div class="text-center py-10 text-zinc-500 text-xs border border-dashed border-zinc-800 rounded-xl">
-                    Belum ada item di invoice.<br>Klik <strong>Pilih dari Katalog</strong> atau <strong>+ Baris Manual</strong> di atas.
-                </div>`;
-                return;
-            }
-
-            container.innerHTML = items.map(item => {
-                const effDays = Math.max(1, parseInt(item.days, 10) || 1);
-                const rowSub = item.qty * effDays * item.price;
-                const unitOpts = UNIT_OPTIONS.map(u =>
-                    `<option value="${u}" ${item.unit === u ? "selected" : ""}>${u}</option>`
-                ).join("");
-                const helperBtn = item.unit === "m²"
-                    ? `<button type="button" onclick="openAreaHelper(${item.uid})" title="Smart Helper Luas m²"
-                               class="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 border border-sky-500/30 text-[10px] font-bold flex items-center gap-1 flex-shrink-0">
-                           <i data-lucide="ruler" class="w-3 h-3"></i>
-                           <span>P×L</span>
-                       </button>`
-                    : "";
-
-                return `
-                <div class="bg-[#09090b] border border-zinc-800 hover:border-zinc-700 rounded-xl p-3 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center transition-colors">
-                    <!-- Name & Optional Note -->
-                    <div class="lg:col-span-4 space-y-1.5">
-                        <div class="flex items-center gap-1.5">
-                            <input type="text" value="${escapeAttr(item.name)}" placeholder="Nama item / jasa"
-                                   oninput="updateItemField(${item.uid}, 'name', this.value)"
-                                   class="w-full bg-[#18181b] border border-zinc-700 focus:border-amber-500 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-white placeholder-zinc-600 outline-none">
-                            ${helperBtn}
-                        </div>
-                        <input type="text" value="${escapeAttr(item.note)}" placeholder="Catatan ukuran / warna (opsional)"
-                               oninput="updateItemField(${item.uid}, 'note', this.value)"
-                               class="w-full bg-[#18181b]/70 border border-zinc-800 focus:border-amber-500 rounded-lg px-2.5 py-1 text-[11px] text-zinc-300 placeholder-zinc-600 outline-none">
-                    </div>
-
-                    <!-- Qty & Unit -->
-                    <div class="lg:col-span-2 flex items-center gap-1.5">
-                        <span class="text-[11px] text-zinc-500 lg:hidden w-12">Qty:</span>
-                        <input type="number" min="0" step="0.5" value="${item.qty}"
-                               oninput="updateItemField(${item.uid}, 'qty', this.value)"
-                               class="w-full bg-[#18181b] border border-zinc-700 focus:border-amber-500 rounded-lg px-2 py-1.5 text-xs font-bold text-center text-amber-400 outline-none">
-                        <select onchange="updateItemField(${item.uid}, 'unit', this.value)"
-                                class="bg-[#18181b] border border-zinc-700 focus:border-amber-500 rounded-lg px-1.5 py-1.5 text-xs text-white outline-none cursor-pointer">
-                            ${unitOpts}
-                        </select>
-                    </div>
-
-                    <!-- Independent Per-Item Day Control -->
-                    <div class="lg:col-span-2 flex items-center lg:justify-center gap-1.5">
-                        <span class="text-[11px] text-zinc-500 lg:hidden w-12">Hari:</span>
-                        <div class="flex items-center bg-[#18181b] border border-amber-500/40 rounded-lg overflow-hidden">
-                            <button type="button" onclick="adjustItemDays(${item.uid}, -1)" aria-label="Kurangi hari"
-                                    class="px-2.5 py-1.5 text-amber-400 hover:bg-zinc-800 font-bold text-xs leading-none">−</button>
-                            <input type="number" id="days-input-${item.uid}" min="1" value="${effDays}"
-                                   oninput="updateItemField(${item.uid}, 'days', this.value)"
-                                   class="w-10 bg-transparent text-center text-xs font-bold text-amber-400 outline-none">
-                            <button type="button" onclick="adjustItemDays(${item.uid}, 1)" aria-label="Tambah hari"
-                                    class="px-2.5 py-1.5 text-amber-400 hover:bg-zinc-800 font-bold text-xs leading-none">+</button>
-                        </div>
-                        <span class="text-[11px] text-zinc-400">hr</span>
-                    </div>
-
-                    <!-- Unit Price -->
-                    <div class="lg:col-span-2 flex items-center gap-1.5">
-                        <span class="text-[11px] text-zinc-500 lg:hidden w-12">Harga:</span>
-                        <input type="number" min="0" step="1000" value="${item.price}"
-                               oninput="updateItemField(${item.uid}, 'price', this.value)"
-                               class="w-full bg-[#18181b] border border-zinc-700 focus:border-amber-500 rounded-lg px-2.5 py-1.5 text-xs text-right text-white outline-none">
-                    </div>
-
-                    <!-- Subtotal & Delete -->
-                    <div class="lg:col-span-2 flex items-center justify-between lg:justify-end gap-2 pt-2 lg:pt-0 border-t border-zinc-800 lg:border-0">
-                        <span class="text-[11px] text-zinc-500 lg:hidden">Subtotal:</span>
-                        <span id="row-sub-${item.uid}" class="text-xs sm:text-sm font-extrabold text-amber-400">${formatRp(rowSub)}</span>
-                        <button type="button" onclick="removeItemRow(${item.uid})" title="Hapus baris"
-                                class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                </div>
-                `;
-            }).join("");
-
-            refreshIcons();
-        }
-
-        // ==================== TOTALS & SYNC ====================
-        function getTotals() {
-            const subtotal = items.reduce((sum, i) => {
-                const effDays = Math.max(1, parseInt(i.days, 10) || 1);
-                return sum + (i.qty * effDays * i.price);
-            }, 0);
-            const shipping = Math.max(0, parseFloat(document.getElementById("shippingFee").value) || 0);
-            const discount = Math.max(0, parseFloat(document.getElementById("discountAmount").value) || 0);
-            const usePpn = document.getElementById("usePpn").checked;
-            const base = Math.max(0, subtotal + shipping - discount);
-            const ppn = usePpn ? Math.round(base * 0.11) : 0;
-            const grandTotal = base + ppn;
-            const dp = Math.max(0, parseFloat(document.getElementById("dpAmount").value) || 0);
-            const balanceDue = Math.max(0, grandTotal - dp);
-
-            return { subtotal, shipping, discount, usePpn, ppn, grandTotal, dp, balanceDue };
-        }
-
-        function applyStatusBadges(status) {
-            const hb = document.getElementById("headerStatusBadge");
-            const ps = document.getElementById("pdfStatusStamp");
-            if (!hb || !ps) return;
-
-            hb.textContent = status;
-            ps.textContent = status;
-            hb.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider border ";
-            ps.className = "inline-block text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded border-2 ";
-
-            if (status === "LUNAS") {
-                hb.className += "bg-emerald-500/15 text-emerald-400 border-emerald-500/40";
-                ps.className += "bg-emerald-50 text-emerald-700 border-emerald-600";
-            } else if (status === "DP") {
-                hb.className += "bg-amber-500/15 text-amber-400 border-amber-500/40";
-                ps.className += "bg-amber-50 text-amber-700 border-amber-600";
-            } else {
-                hb.className += "bg-rose-500/15 text-rose-400 border-rose-500/40";
-                ps.className += "bg-rose-50 text-rose-700 border-rose-600";
-            }
-        }
-
-        function syncAll() {
-            const t = getTotals();
-            const status = document.getElementById("paymentStatus").value;
-            applyStatusBadges(status);
-
-            document.getElementById("itemCountBadge").textContent = `${items.length} item`;
-            document.getElementById("uiSubtotal").textContent = formatRp(t.subtotal);
-            document.getElementById("uiShipping").textContent = formatRp(t.shipping);
-            document.getElementById("uiDiscount").textContent = "- " + formatRp(t.discount);
-            document.getElementById("uiGrandTotal").textContent = formatRp(t.grandTotal);
-            document.getElementById("uiDp").textContent = formatRp(t.dp);
-            document.getElementById("uiBalanceDue").textContent = formatRp(t.balanceDue);
-
-            const uiPpnRow = document.getElementById("uiPpnRow");
-            if (t.usePpn) {
-                uiPpnRow.classList.remove("hidden");
-                uiPpnRow.classList.add("flex");
-                document.getElementById("uiPpn").textContent = formatRp(t.ppn);
-            } else {
-                uiPpnRow.classList.add("hidden");
-                uiPpnRow.classList.remove("flex");
-            }
-
-            // Sync Print PDF view
-            const invNo = document.getElementById("invoiceNo").value.trim() || "-";
-            const invDate = formatDateID(document.getElementById("invoiceDate").value);
-            const dueDate = formatDateID(document.getElementById("dueDate").value);
-            const clientName = document.getElementById("clientName").value.trim() || "-";
-            const clientPhone = document.getElementById("clientPhone").value.trim() || "-";
-            const eventVenue = document.getElementById("eventVenue").value.trim() || "-";
-
-            document.getElementById("pdfInvoiceNo").textContent = invNo;
-            document.getElementById("pdfInvoiceDate").textContent = invDate;
-            document.getElementById("pdfDueDate").textContent = dueDate;
-            document.getElementById("pdfStatusText").textContent = status;
-            document.getElementById("pdfClientName").textContent = clientName;
-            document.getElementById("pdfClientPhone").textContent = clientPhone;
-            document.getElementById("pdfEventVenue").textContent = eventVenue;
-            document.getElementById("pdfSignClientTitle").textContent = clientName !== "-" ? clientName : "Klien / Penyewa";
-            document.getElementById("pdfSignClient").textContent = clientName !== "-" ? `( ${clientName} )` : "( .......................... )";
-
-            const tbody = document.getElementById("pdfItemsBody");
-            tbody.innerHTML = items.length === 0
-                ? `<tr><td colspan="6" class="text-center text-gray-500 py-4">Belum ada item ditambahkan</td></tr>`
-                : items.map((item, idx) => {
-                    const effDays = Math.max(1, parseInt(item.days, 10) || 1);
-                    const sub = item.qty * effDays * item.price;
-                    const desc = item.note ? `${escapeAttr(item.name || "-")} <span class="text-gray-500">(${escapeAttr(item.note)})</span>` : escapeAttr(item.name || "-");
-                    return `
-                        <tr>
-                            <td class="text-center">${idx + 1}</td>
-                            <td class="font-medium text-gray-900">${desc}</td>
-                            <td class="text-center">${item.qty} ${item.unit}</td>
-                            <td class="text-center">${effDays} Hari</td>
-                            <td class="text-right">${formatRp(item.price)}</td>
-                            <td class="text-right font-semibold">${formatRp(sub)}</td>
-                        </tr>
-                    `;
-                }).join("");
-
-            document.getElementById("pdfBankName").textContent = document.getElementById("bankName").value.trim() || "-";
-            document.getElementById("pdfBankAccount").textContent = document.getElementById("bankAccount").value.trim() || "-";
-            document.getElementById("pdfBankHolder").textContent = document.getElementById("bankHolder").value.trim() || "-";
-            document.getElementById("pdfNotes").textContent = document.getElementById("invoiceNotes").value;
-
-            document.getElementById("pdfSubtotal").textContent = formatRp(t.subtotal);
-            document.getElementById("pdfShipping").textContent = formatRp(t.shipping);
-            document.getElementById("pdfDiscount").textContent = "- " + formatRp(t.discount);
-            document.getElementById("pdfGrandTotal").textContent = formatRp(t.grandTotal);
-            document.getElementById("pdfDp").textContent = formatRp(t.dp);
-            document.getElementById("pdfBalanceDue").textContent = formatRp(t.balanceDue);
-
-            const pdfPpnRow = document.getElementById("pdfPpnRow");
-            if (t.usePpn) {
-                pdfPpnRow.classList.remove("hidden");
-                pdfPpnRow.classList.add("flex");
-                document.getElementById("pdfPpn").textContent = formatRp(t.ppn);
-            } else {
-                pdfPpnRow.classList.add("hidden");
-                pdfPpnRow.classList.remove("flex");
-            }
-        }
-
-        // ==================== WHATSAPP & PRINT ====================
-        function buildWhatsAppText() {
-            const t = getTotals();
-            const invNo = document.getElementById("invoiceNo").value.trim();
-            const status = document.getElementById("paymentStatus").value;
-            const invDate = formatDateID(document.getElementById("invoiceDate").value);
-            const dueDate = formatDateID(document.getElementById("dueDate").value);
-            const clientName = document.getElementById("clientName").value.trim() || "-";
-            const venue = document.getElementById("eventVenue").value.trim() || "-";
-            const bankName = document.getElementById("bankName").value.trim() || "-";
-            const bankAcc = document.getElementById("bankAccount").value.trim() || "-";
-            const bankHolder = document.getElementById("bankHolder").value.trim() || "-";
-
-            const lines = [
-                `*INVOICE RESMI - SENARENT EQUIPMENT*`,
-                `No: ${invNo}`,
-                `Status: *${status}*`,
-                `Tanggal: ${invDate} | Jatuh Tempo: ${dueDate}`,
-                `--------------------------------`,
-                `Klien: ${clientName}`,
-                `Lokasi: ${venue}`,
-                ``,
-                `*RINCIAN ITEM:*`
-            ];
-
-            items.forEach((item, idx) => {
-                const effDays = Math.max(1, parseInt(item.days, 10) || 1);
-                const sub = item.qty * effDays * item.price;
-                const noteTxt = item.note ? ` (${item.note})` : "";
-                lines.push(`${idx + 1}. ${item.name || "-"}${noteTxt}`);
-                lines.push(`   ${item.qty} ${item.unit} × ${effDays} hr × ${formatRp(item.price)} = *${formatRp(sub)}*`);
-            });
-
-            lines.push(``);
-            lines.push(`Subtotal: ${formatRp(t.subtotal)}`);
-            if (t.shipping > 0) lines.push(`Ongkir & Instalasi: ${formatRp(t.shipping)}`);
-            if (t.discount > 0) lines.push(`Diskon: -${formatRp(t.discount)}`);
-            if (t.usePpn) lines.push(`PPN 11%: ${formatRp(t.ppn)}`);
-            lines.push(`*GRAND TOTAL: ${formatRp(t.grandTotal)}*`);
-            lines.push(`DP / Uang Muka: ${formatRp(t.dp)}`);
-            lines.push(`*SISA TAGIHAN: ${formatRp(t.balanceDue)}*`);
-            lines.push(`--------------------------------`);
-            lines.push(`*REKENING TRANSFER:*`);
-            lines.push(`${bankName} - ${bankAcc}`);
-            lines.push(`a.n. ${bankHolder}`);
-            lines.push(``);
-            lines.push(`*SENARENT EQUIPMENT*`);
-            lines.push(`Mustika Jaya, Bekasi | WA: 0858-1759-8733 | IG: @sewaalatpesta_jakarta_`);
-
-            return lines.join("\n");
-        }
-
-        function copyWhatsAppText() {
-            const text = buildWhatsAppText();
-            const ta = document.createElement("textarea");
-            ta.value = text;
-            ta.style.position = "fixed";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-                document.execCommand("copy");
-                showToast("Teks Invoice WA berhasil disalin!");
-            } catch (e) {
-                showToast("Gagal menyalin teks.");
-            }
-            document.body.removeChild(ta);
-        }
-
-        function sendViaWhatsApp() {
-            let phone = document.getElementById("clientPhone").value.replace(/\D/g, "");
-            if (phone.startsWith("0")) phone = "62" + phone.slice(1);
-            if (!phone) phone = "6285817598733";
-            const url = `https://wa.me/${phone}?text=${encodeURIComponent(buildWhatsAppText())}`;
-            window.open(url, "_blank", "noopener,noreferrer");
-        }
-
-        function printInvoicePDF() {
-            window.print();
-        }
-
-        function resetInvoice() {
-            const today = getTodayISO();
-            document.getElementById("invoiceNo").value = "INV/SR/202612/001";
-            document.getElementById("invoiceDate").value = today;
-            document.getElementById("dueDate").value = today;
-            document.getElementById("paymentStatus").value = "UNPAID";
-            document.getElementById("clientName").value = "";
-            document.getElementById("clientPhone").value = "";
-            document.getElementById("eventVenue").value = "";
-            document.getElementById("shippingFee").value = "0";
-            document.getElementById("discountAmount").value = "0";
-            document.getElementById("usePpn").checked = false;
-            document.getElementById("dpAmount").value = "0";
-            items = [];
-            renderItemRows();
-            syncAll();
-            showToast("Form invoice direset");
-        }
-
-        // ==================== INIT ====================
-        window.addEventListener("DOMContentLoaded", () => {
-            const today = getTodayISO();
-            document.getElementById("invoiceDate").value = today;
-            document.getElementById("dueDate").value = today;
-            renderItemRows();
-            syncAll();
-            refreshIcons();
-        });
-    </script>
-</body>
-</html>
+                        <div class="border-t border-zinc-800 pt-2 flex justify-between text-sm font-bold text-white">
+                            <span>Grand Total</spa
